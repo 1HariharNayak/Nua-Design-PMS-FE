@@ -1,0 +1,130 @@
+export const THEME_COLORS = Object.freeze({
+  primary: '#2163EB',
+  primaryHover: '#174FC7',
+  primarySoft: '#EAF1FF',
+  sidebar: '#101B31',
+  sidebarSecondary: '#17243C',
+  sidebarHover: '#1B2B47',
+  background: '#F7F9FC',
+  surface: '#FFFFFF',
+  primaryText: '#172033',
+  secondaryText: '#7B8495',
+  border: '#E7EBF1',
+  divider: '#EEF1F5',
+  rowHover: '#F5F8FC',
+  success: '#16A36A',
+  successText: '#16865C',
+  successBg: '#E8F7F0',
+  warning: '#E9A126',
+  warningText: '#B7791F',
+  warningBg: '#FFF5DF',
+  danger: '#E34D59',
+  dangerText: '#D94350',
+  dangerBg: '#FDECEF',
+  info: '#3184D8',
+  infoBg: '#EAF3FF',
+  purple: '#8956E8',
+  purpleBg: '#F1EBFF',
+  slate: '#64748B',
+});
+
+export const APP_CONFIG = Object.freeze({
+  name: 'NUA-PM',
+  subtitle: 'Architectural & Construction PMS',
+  workspaceName: 'NUA-DESIGN-PMS',
+  apiBaseUrl: import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api/v1',
+});
+
+export const STATUS_COLORS = Object.freeze({
+  Active: {
+    id: 'Active',
+    label: 'Active',
+    hex: '#16A36A',
+    dot: 'bg-success',
+    badge: 'bg-success-soft text-success-text border-success-border',
+    progressBg: 'bg-accent',
+  },
+  Completed: {
+    id: 'Completed',
+    label: 'Completed',
+    hex: '#16A36A',
+    dot: 'bg-success',
+    badge: 'bg-success-soft text-success-text border-success-border',
+    progressBg: 'bg-success',
+  },
+  Pending: {
+    id: 'Pending',
+    label: 'Pending',
+    hex: '#64748B',
+    dot: 'bg-slate-token',
+    badge: 'bg-slate-soft text-slate-token border-slate-border',
+    progressBg: 'bg-slate-token',
+  },
+  'In Progress': {
+    id: 'In Progress',
+    label: 'In Progress',
+    hex: '#2163EB',
+    dot: 'bg-accent',
+    badge: 'bg-accent-soft text-accent border-accent-border',
+    progressBg: 'bg-accent',
+  },
+  'Under Review': {
+    id: 'Under Review',
+    label: 'Under Review',
+    hex: '#8956E8',
+    dot: 'bg-purple',
+    badge: 'bg-purple-soft text-purple-text border-purple-border',
+    progressBg: 'bg-purple',
+  },
+  'On Hold': {
+    id: 'On Hold',
+    label: 'On Hold',
+    hex: '#E9A126',
+    dot: 'bg-warning',
+    badge: 'bg-warning-soft text-warning-text border-warning-border',
+    progressBg: 'bg-warning',
+  },
+  Overdue: {
+    id: 'Overdue',
+    label: 'Overdue',
+    hex: '#E34D59',
+    dot: 'bg-danger',
+    badge: 'bg-danger-soft text-danger-text border-danger-border',
+    progressBg: 'bg-danger',
+  },
+  Cancelled: {
+    id: 'Cancelled',
+    label: 'Cancelled',
+    hex: '#E34D59',
+    dot: 'bg-danger',
+    badge: 'bg-danger-soft text-danger-text border-danger-border',
+    progressBg: 'bg-danger',
+  },
+  Delayed: {
+    id: 'Delayed',
+    label: 'Delayed',
+    hex: '#E34D59',
+    dot: 'bg-danger',
+    badge: 'bg-danger-soft text-danger-text border-danger-border',
+    progressBg: 'bg-danger',
+  },
+  Planning: {
+    id: 'Planning',
+    label: 'Planning',
+    hex: '#3184D8',
+    dot: 'bg-info',
+    badge: 'bg-info-soft text-info-text border-info-border',
+    progressBg: 'bg-info',
+  },
+});
+
+export const PRIORITY_COLORS = Object.freeze({
+  Urgent: 'bg-danger-soft text-danger-text border-danger-border font-semibold',
+  High: 'bg-warning-soft text-warning-text border-warning-border font-medium',
+  Medium: 'bg-info-soft text-info-text border-info-border font-medium',
+  Low: 'bg-slate-soft text-slate-token border-slate-border font-normal',
+});
+
+export function getStatusStyle(status) {
+  return STATUS_COLORS[status] || STATUS_COLORS.Pending;
+}

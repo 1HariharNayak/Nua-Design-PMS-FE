@@ -1,0 +1,378 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+
+  /* Core Enterprise Navy & Royal Blue Palette */
+  --color-primary: #2163EB;
+  --color-primary-hover: #174FC7;
+  --color-primary-soft: #EAF1FF;
+  --color-primary-border: #C7D9FC;
+
+  --color-sidebar: #101B31;
+  --color-sidebar-secondary: #17243C;
+  --color-sidebar-hover: #1B2B47;
+  --color-sidebar-border: #1E2E4A;
+  --color-sidebar-text: #D1D8E5;
+  --color-sidebar-icon: #9AA8BC;
+  --color-sidebar-label: #8190A7;
+
+  --color-background: #F7F9FC;
+  --color-subtle: #EEF1F5;
+  --color-surface: #FFFFFF;
+  --color-row-hover: #F5F8FC;
+
+  --color-text-primary: #172033;
+  --color-text-secondary: #7B8495;
+  --color-border: #E7EBF1;
+  --color-border-strong: #D6DCE6;
+  --color-divider: #EEF1F5;
+
+  /* Form Controls */
+  --color-input-bg: #FFFFFF;
+  --color-input-border: #DDE3EC;
+  --color-input-placeholder: #98A2B3;
+  --color-input-label: #344054;
+
+  /* Semantic Status & Visualization Palette */
+  --color-success: #16A36A;
+  --color-success-hover: #128758;
+  --color-success-text: #16865C;
+  --color-success-bg: #E8F7F0;
+  --color-success-border: #BCE6D4;
+
+  --color-warning: #E9A126;
+  --color-warning-text: #B7791F;
+  --color-warning-bg: #FFF5DF;
+  --color-warning-border: #F5DFAC;
+
+  --color-danger: #E34D59;
+  --color-danger-hover: #C93A46;
+  --color-danger-text: #D94350;
+  --color-danger-bg: #FDECEF;
+  --color-danger-border: #F8C8CF;
+
+  --color-info: #3184D8;
+  --color-info-text: #256EB8;
+  --color-info-bg: #EAF3FF;
+  --color-info-border: #C4DDFB;
+
+  --color-purple: #8956E8;
+  --color-purple-text: #8956E8;
+  --color-purple-bg: #F1EBFF;
+  --color-purple-border: #D9C8FC;
+
+  --color-slate: #64748B;
+  --color-slate-bg: #EEF1F5;
+  --color-slate-border: #DCE2EA;
+
+  --color-backdrop: rgba(16, 27, 49, 0.55);
+  --color-scrollbar-thumb: #CBD5E1;
+  --color-scrollbar-thumb-hover: #94A3B8;
+
+  /* Typography */
+  --font-display: "Manrope", "Inter", system-ui, -apple-system, sans-serif;
+  --font-body: "Inter", "Manrope", system-ui, -apple-system, sans-serif;
+  --font-code: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+html.dark {
+  color-scheme: dark;
+
+  --color-primary: #3B82F6;
+  --color-primary-hover: #2563EB;
+  --color-primary-soft: rgba(33, 99, 235, 0.18);
+  --color-primary-border: rgba(59, 130, 246, 0.35);
+
+  --color-sidebar: #0B1324;
+  --color-sidebar-secondary: #131F38;
+  --color-sidebar-hover: #1A2947;
+  --color-sidebar-border: #1C2B46;
+  --color-sidebar-text: #D1D8E5;
+  --color-sidebar-icon: #9AA8BC;
+  --color-sidebar-label: #8190A7;
+
+  --color-background: #0D1526;
+  --color-subtle: #1A2438;
+  --color-surface: #131D31;
+  --color-row-hover: #18253E;
+
+  --color-text-primary: #F1F5F9;
+  --color-text-secondary: #94A3B8;
+  --color-border: #23324D;
+  --color-border-strong: #324466;
+  --color-divider: #1D2B42;
+
+  --color-input-bg: #0F192B;
+  --color-input-border: #2A3A57;
+  --color-input-placeholder: #64748B;
+  --color-input-label: #CBD5E1;
+
+  --color-success: #16A36A;
+  --color-success-hover: #128758;
+  --color-success-text: #4ADE9E;
+  --color-success-bg: rgba(22, 163, 106, 0.16);
+  --color-success-border: rgba(22, 163, 106, 0.35);
+
+  --color-warning: #E9A126;
+  --color-warning-text: #F5B94C;
+  --color-warning-bg: rgba(233, 161, 38, 0.16);
+  --color-warning-border: rgba(233, 161, 38, 0.35);
+
+  --color-danger: #E34D59;
+  --color-danger-hover: #C93A46;
+  --color-danger-text: #F8717C;
+  --color-danger-bg: rgba(227, 77, 89, 0.16);
+  --color-danger-border: rgba(227, 77, 89, 0.35);
+
+  --color-info: #3184D8;
+  --color-info-text: #60A5FA;
+  --color-info-bg: rgba(49, 132, 216, 0.16);
+  --color-info-border: rgba(49, 132, 216, 0.35);
+
+  --color-purple: #8956E8;
+  --color-purple-text: #B08BF5;
+  --color-purple-bg: rgba(137, 86, 232, 0.18);
+  --color-purple-border: rgba(137, 86, 232, 0.35);
+
+  --color-slate: #94A3B8;
+  --color-slate-bg: rgba(100, 116, 139, 0.22);
+  --color-slate-border: rgba(148, 163, 184, 0.28);
+
+  --color-backdrop: rgba(6, 11, 22, 0.72);
+  --color-scrollbar-thumb: #324466;
+  --color-scrollbar-thumb-hover: #475D87;
+}
+
+@theme inline {
+  --color-sidebar: var(--color-sidebar);
+  --color-sidebar-secondary: var(--color-sidebar-secondary);
+  --color-sidebar-hover: var(--color-sidebar-hover);
+  --color-sidebar-border: var(--color-sidebar-border);
+  --color-sidebar-text: var(--color-sidebar-text);
+  --color-sidebar-icon: var(--color-sidebar-icon);
+  --color-sidebar-label: var(--color-sidebar-label);
+
+  --color-canvas: var(--color-background);
+  --color-subtle: var(--color-subtle);
+  --color-card: var(--color-surface);
+  --color-row-hover: var(--color-row-hover);
+
+  --color-accent: var(--color-primary);
+  --color-accent-hover: var(--color-primary-hover);
+  --color-accent-soft: var(--color-primary-soft);
+  --color-accent-border: var(--color-primary-border);
+
+  --color-ink: var(--color-text-primary);
+  --color-muted: var(--color-text-secondary);
+  --color-hairline: var(--color-border);
+  --color-hairline-strong: var(--color-border-strong);
+  --color-divider: var(--color-divider);
+
+  --color-input-bg: var(--color-input-bg);
+  --color-input-border: var(--color-input-border);
+  --color-input-placeholder: var(--color-input-placeholder);
+  --color-input-label: var(--color-input-label);
+
+  --color-success: var(--color-success);
+  --color-success-hover: var(--color-success-hover);
+  --color-success-text: var(--color-success-text);
+  --color-success-soft: var(--color-success-bg);
+  --color-success-border: var(--color-success-border);
+
+  --color-warning: var(--color-warning);
+  --color-warning-text: var(--color-warning-text);
+  --color-warning-soft: var(--color-warning-bg);
+  --color-warning-border: var(--color-warning-border);
+
+  --color-danger: var(--color-danger);
+  --color-danger-hover: var(--color-danger-hover);
+  --color-danger-text: var(--color-danger-text);
+  --color-danger-soft: var(--color-danger-bg);
+  --color-danger-border: var(--color-danger-border);
+
+  --color-info: var(--color-info);
+  --color-info-text: var(--color-info-text);
+  --color-info-soft: var(--color-info-bg);
+  --color-info-border: var(--color-info-border);
+
+  --color-purple: var(--color-purple);
+  --color-purple-text: var(--color-purple-text);
+  --color-purple-soft: var(--color-purple-bg);
+  --color-purple-border: var(--color-purple-border);
+
+  --color-slate-token: var(--color-slate);
+  --color-slate-soft: var(--color-slate-bg);
+  --color-slate-border: var(--color-slate-border);
+
+  --font-sans: "Inter", "Manrope", system-ui, -apple-system, sans-serif;
+  --font-heading: "Manrope", "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    font-family: var(--font-body);
+    color: var(--color-text-primary);
+    background-color: var(--color-background);
+    accent-color: var(--color-primary);
+  }
+
+  body {
+    width: 100%;
+    height: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0;
+    line-height: 1.5;
+    text-align: start;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  #root {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  h1, h2, h3, h4, h5, h6, th {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :where(a:any-link, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+@media (forced-colors: active) {
+  :where(a:any-link, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  dialog:modal {
+    border: 1px solid CanvasText;
+  }
+}
+
+/* Accessible visually hidden utility */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Native Modal Dialog backdrop & scroll containment */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background-color: var(--color-backdrop);
+  backdrop-filter: blur(2px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Enterprise App Shell Architecture */
+.app-layout {
+  display: flex;
+  flex: 1 1 0%;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.app-main {
+  display: flex;
+  flex: 1 1 0%;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.app-content {
+  flex: 1 1 0%;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+}
+
+/* Responsive Data Table container */
+.nua-table-wrapper {
+  overflow-x: auto;
+  overflow-y: visible;
+  max-inline-size: 100%;
+  container-type: inline-size;
+}
+
+.nua-table-wrapper thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+}
+
+/* Clean Scrollbars */
+.custom-scrollbar {
+  scrollbar-color: var(--color-scrollbar-thumb) transparent;
+}
+
+@supports not (scrollbar-color: auto) {
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: var(--color-scrollbar-thumb);
+    border-radius: 9999px;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: var(--color-scrollbar-thumb-hover);
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
