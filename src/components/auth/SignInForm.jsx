@@ -6,6 +6,11 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertCircle, ArrowRight, Lock, Mail, ShieldCheck } from 'lucide-react';
 import { Input, PasswordInput } from '../common/Input';
 import { Button } from '../common/Button';
+import {
+  beginPostLoginTransition,
+  cancelPostLoginTransition,
+  completePostLoginTransition,
+} from './PostLoginTransition';
 import { ROLES } from '../../constants/domain';
 import { LOGIN_UI_CONFIG } from '../../constants/loginUiConfig';
 import { useAuth } from '../../context/AuthContext';
@@ -73,11 +78,13 @@ export function SignInForm({ initialEmail, onForgotPassword }) {
       // Ignore storage access errors in strict privacy modes
     }
 
+    const transitionId = beginPostLoginTransition(redirectTo);
     const result = await login(values);
     if (result.success) {
+      completePostLoginTransition(transitionId);
       showToast(`Signed in as ${result.user?.name || values.email}`);
-      navigate(redirectTo, { replace: true });
     } else {
+      cancelPostLoginTransition(transitionId);
       setServerError(result.error);
     }
   };
@@ -93,13 +100,13 @@ export function SignInForm({ initialEmail, onForgotPassword }) {
 
   return (
     <div>
-      <div className="mb-5">
+      <div className="mb-6">
         {LOGIN_UI_CONFIG.showHeroText ? (
-          <h2 className="text-xl font-bold text-ink tracking-tight">Welcome back</h2>
+          <h2 className="text-[1.35rem] sm:text-2xl font-bold text-ink tracking-tight leading-tight">Welcome back</h2>
         ) : (
-          <h1 className="text-xl font-bold text-ink tracking-tight">Welcome back</h1>
+          <h1 className="text-[1.35rem] sm:text-2xl font-bold text-ink tracking-tight leading-tight">Welcome back</h1>
         )}
-        <p className="text-xs text-muted mt-1">
+        <p className="text-[13px] text-muted mt-1.5 leading-relaxed">
           Sign in with your corporate credentials to access projects and milestones.
         </p>
       </div>
@@ -141,10 +148,10 @@ export function SignInForm({ initialEmail, onForgotPassword }) {
           {...register('password')}
         />
 
-        <div className="flex items-center justify-between gap-2 pt-0.5">
+        <div className="flex items-center justify-between gap-3 pt-0.5">
           <label
             htmlFor="remember-me"
-            className="inline-flex items-center gap-2 text-xs text-muted hover:text-ink cursor-pointer select-none min-h-[24px]"
+            className="inline-flex items-center gap-2 text-xs text-muted hover:text-ink cursor-pointer select-none min-h-9 rounded-md pr-2 transition-colors"
           >
             <input
               id="remember-me"
@@ -159,7 +166,7 @@ export function SignInForm({ initialEmail, onForgotPassword }) {
           <button
             type="button"
             onClick={() => onForgotPassword?.(getValues('email')?.trim() || '')}
-            className="text-xs font-semibold text-accent hover:text-accent-hover hover:underline cursor-pointer rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:ring-offset-1 transition-colors duration-200"
+            className="inline-flex min-h-9 items-center text-xs font-semibold text-accent hover:text-accent-hover hover:underline cursor-pointer rounded-md px-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:ring-offset-1 transition-colors duration-200"
           >
             Forgot password?
           </button>
@@ -173,9 +180,9 @@ export function SignInForm({ initialEmail, onForgotPassword }) {
           loadingText="Authenticating..."
           icon={ArrowRight}
           iconPosition="right"
-          className="w-full font-semibold mt-1 transition-all duration-200"
+          className="w-full min-h-12 rounded-xl text-sm font-semibold mt-1 shadow-md shadow-accent/20 hover:shadow-lg hover:shadow-accent/25 active:scale-[0.99] focus-visible:ring-4 focus-visible:ring-accent/20 transition-all duration-200"
         >
-          Sign In to NUA-PM
+          Sign In
         </Button>
       </form>
 

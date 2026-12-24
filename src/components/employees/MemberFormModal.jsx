@@ -11,6 +11,13 @@ import { ROLES } from '../../constants/domain';
 import { userService } from '../../services/userService';
 import { extractApiError } from '../../services/apiClient';
 import { useToast } from '../../context/ToastContext';
+import { useAuth } from '../../context/AuthContext';
+import { PERMISSIONS } from '../../constants/permissions';
+
+const localToday = () => {
+  const today = new Date();
+  return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+};
 
 const createMemberSchema = z.object({
   employeeId: z
@@ -30,6 +37,9 @@ const createMemberSchema = z.object({
     .regex(/[0-9]/, 'Include at least one number'),
   designation: z.string().trim().min(2, 'Designation is required').max(80),
   phone: z.string().trim().max(30).optional(),
+  dateOfBirth: z.string().optional().refine((value) => !value || value <= localToday(), 'Date of birth cannot be in the future'),
+  joiningDate: z.string().min(1, 'Date of joining is required').refine((value) => value <= localToday(), 'Date of joining cannot be in the future'),
+  profileImage: z.string().optional().refine((value) => !value || value.startsWith('/uploads/') || /^https:\/\//i.test(value), 'Use an HTTPS image URL or /uploads/ path'),
   role: z.enum([ROLES.ADMIN, ROLES.EMPLOYEE]),
 });
 
@@ -41,12 +51,24 @@ const editMemberSchema = z.object({
   fullName: z.string().trim().min(2, 'Full name must be at least 2 characters').max(100),
   designation: z.string().trim().min(2, 'Designation is required').max(80),
   phone: z.string().trim().max(30).optional(),
+  dateOfBirth: z.string().optional().refine((value) => !value || value <= localToday(), 'Date of birth cannot be in the future'),
+  joiningDate: z.string().min(1, 'Date of joining is required').refine((value) => value <= localToday(), 'Date of joining cannot be in the future'),
+  profileImage: z.string().optional().refine((value) => !value || value.startsWith('/uploads/') || /^https:\/\//i.test(value), 'Use an HTTPS image URL or /uploads/ path'),
   role: z.enum([ROLES.SUPER_ADMIN, ROLES.ADMIN, ROLES.EMPLOYEE]),
 });
+
+const toDateInputValue = (value) => {
+  if (!value) return '';
+  if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? '' : date.toISOString().slice(0, 10);
+};
 
 export function MemberFormModal({ isOpen, onClose, member = null, onSaved }) {
   const isEditing = Boolean(member);
   const { showToast } = useToast();
+  const { hasPermission } = useAuth();
+  const canManageAllRoles = hasPermission(PERMISSIONS.USERS_CREATE_ADMIN);
   const [serverError, setServerError] = useState('');
 
   const {
@@ -64,6 +86,9 @@ export function MemberFormModal({ isOpen, onClose, member = null, onSaved }) {
       password: '',
       designation: '',
       phone: '',
+      dateOfBirth: '',
+      joiningDate: '',
+      profileImage: '',
       role: ROLES.EMPLOYEE,
     },
   });
@@ -79,6 +104,9 @@ export function MemberFormModal({ isOpen, onClose, member = null, onSaved }) {
         password: '',
         designation: member.designation || '',
         phone: member.phone || '',
+        dateOfBirth: member.dateOfBirth || '',
+        joiningDate: toDateInputValue(member.joiningDate),
+        profileImage: member.profileImage || '',
         role: member.role || ROLES.EMPLOYEE,
       });
     } else {
@@ -89,6 +117,9 @@ export function MemberFormModal({ isOpen, onClose, member = null, onSaved }) {
         password: '',
         designation: '',
         phone: '',
+        dateOfBirth: '',
+        joiningDate: localToday(),
+        profileImage: '',
         role: ROLES.EMPLOYEE,
       });
     }
@@ -104,6 +135,9 @@ export function MemberFormModal({ isOpen, onClose, member = null, onSaved }) {
           designation: values.designation,
           phone: values.phone || '',
           role: values.role,
+          dateOfBirth: values.dateOfBirth || null,
+          joiningDate: values.joiningDate || undefined,
+          profileImage: values.profileImage || '',
         });
         showToast(`Updated ${res?.data?.user?.fullName || values.fullName}`);
       } else {
@@ -114,6 +148,9 @@ export function MemberFormModal({ isOpen, onClose, member = null, onSaved }) {
           designation: values.designation,
           phone: values.phone || '',
           role: values.role,
+          dateOfBirth: values.dateOfBirth || undefined,
+          joiningDate: values.joiningDate || undefined,
+          profileImage: values.profileImage || '',
         };
         if (values.employeeId?.trim()) {
           payload.employeeId = values.employeeId.trim().toUpperCase();
@@ -135,8 +172,8 @@ export function MemberFormModal({ isOpen, onClose, member = null, onSaved }) {
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={isEditing ? 'Update Studio Member Account' : 'Provision New Team Account'}
-      subtitle="Super Admin exclusive governance for Admin and Employee accounts"
+      title={isEditing ? `Edit ${member.role === ROLES.EMPLOYEE ? 'Employee' : 'Team Member'} Profile` : (canManageAllRoles ? 'Add Team Member' : 'Add Employee')}
+      subtitle={canManageAllRoles ? 'Manage an Employee or Admin account' : 'Create or update an Employee profile'}
       maxWidth="max-w-lg"
     >
       <div className="space-y-4">
@@ -169,6 +206,30 @@ export function MemberFormModal({ isOpen, onClose, member = null, onSaved }) {
               {...register('employeeId')}
             />
           </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <Input
+              label="Date of Birth"
+              type="date"
+              error={errors.dateOfBirth?.message}
+              {...register('dateOfBirth')}
+            />
+            <Input
+              label="Date of Joining"
+              type="date"
+              required
+              error={errors.joiningDate?.message}
+              {...register('joiningDate')}
+            />
+          </div>
+
+          <Input
+            label="Profile Photo URL"
+            type="url"
+            placeholder="https://... or /uploads/..."
+            error={errors.profileImage?.message}
+            {...register('profileImage')}
+          />
 
           {!isEditing && (
             <Input
@@ -209,10 +270,12 @@ export function MemberFormModal({ isOpen, onClose, member = null, onSaved }) {
               options={
                 isTargetSuperAdmin
                   ? [{ value: ROLES.SUPER_ADMIN, label: 'Super Admin' }]
-                  : [
-                      { value: ROLES.EMPLOYEE, label: 'Employee (Specialist)' },
-                      { value: ROLES.ADMIN, label: 'Admin (Project PM)' },
-                    ]
+                  : canManageAllRoles
+                    ? [
+                        { value: ROLES.EMPLOYEE, label: 'Employee (Specialist)' },
+                        { value: ROLES.ADMIN, label: 'Admin (Project PM)' },
+                      ]
+                    : [{ value: ROLES.EMPLOYEE, label: 'Employee (Specialist)' }]
               }
               {...register('role')}
             />

@@ -7,12 +7,17 @@ import { useAuth } from '../context/AuthContext';
 import { AppLayout } from '../components/layout/AppLayout';
 import { UnauthorizedPage } from '../pages/UnauthorizedPage';
 import { LoginPage } from '../pages/auth/LoginPage';
+import {
+  PostLoginTransition,
+  usePostLoginTransition,
+} from '../components/auth/PostLoginTransition';
 import { ForgotPasswordPage } from '../pages/auth/ForgotPasswordPage';
 import { ResetPasswordPage } from '../pages/auth/ResetPasswordPage';
 import { Dashboard } from '../pages/Dashboard';
 import { Projects } from '../pages/Projects';
 import { ProjectDetails } from '../pages/ProjectDetails';
 import { Tasks } from '../pages/Tasks';
+import { TaskDetails } from '../pages/TaskDetails';
 import { TaskBoard } from '../pages/TaskBoard';
 import { Calendar } from '../pages/Calendar';
 import { Milestones } from '../pages/Milestones';
@@ -40,13 +45,18 @@ const PAGE_TITLES = {
 };
 
 function RouteTitleUpdater() {
+  const { isAdmin } = useAuth();
   const { pathname } = useLocation();
 
   useEffect(() => {
     const baseSegment = pathname.startsWith('/projects/')
       ? 'Project Workspace'
+      : pathname.startsWith('/tasks/')
+      ? 'Task Workspace'
       : pathname.startsWith('/reset-password')
       ? 'Reset Password'
+      : pathname === '/tasks' && isAdmin
+      ? 'All Tasks'
       : PAGE_TITLES[pathname] || 'Workspace';
     document.title = `${baseSegment} | ${APP_CONFIG.name}`;
   }, [pathname]);
@@ -65,7 +75,14 @@ function ProtectedRoute({ children }) {
 
 function PublicOnlyRoute({ children }) {
   const { isAuthenticated } = useAuth();
+  const postLoginTransition = usePostLoginTransition();
+
   if (isAuthenticated) {
+    if (postLoginTransition) {
+      return postLoginTransition.ready ? (
+        <PostLoginTransition transition={postLoginTransition} />
+      ) : children;
+    }
     return <Navigate to="/" replace />;
   }
   return children;
@@ -141,6 +158,7 @@ export function AppRoutes() {
           <Route path="projects" element={<Projects />} />
           <Route path="projects/:id" element={<ProjectDetails />} />
           <Route path="tasks" element={<Tasks />} />
+          <Route path="tasks/:id" element={<TaskDetails />} />
           <Route path="board" element={<TaskBoard />} />
           <Route path="calendar" element={<Calendar />} />
           <Route path="milestones" element={<Milestones />} />

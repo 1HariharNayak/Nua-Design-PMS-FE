@@ -11,6 +11,7 @@ export function ConfirmDialog({
   confirmText = 'Confirm',
   cancelText = 'Cancel',
   type = 'danger',
+  confirmVariant: confirmVariantOverride,
   isLoading = false,
 }) {
   let Icon = AlertTriangle;
@@ -46,7 +47,7 @@ export function ConfirmDialog({
             {cancelText}
           </Button>
           <Button
-            variant={confirmVariant}
+            variant={confirmVariantOverride || confirmVariant}
             size="sm"
             isLoading={isLoading}
             loadingText="Processing..."

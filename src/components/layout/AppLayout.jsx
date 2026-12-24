@@ -4,14 +4,35 @@ import { Sidebar } from './Sidebar';
 import { Topbar } from './Topbar';
 import { GlobalSearchModal } from './GlobalSearchModal';
 import { HelpModal } from './HelpModal';
+import { BirthdayCelebration } from '../dashboard/BirthdayCelebration';
+import { useAuth } from '../../context/AuthContext';
+
+const shownBirthdayCelebrations = new Set();
 
 export function AppLayout() {
+  const { currentUser } = useAuth();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const mobileDialogRef = useRef(null);
   const mobilePressedOutsideRef = useRef(false);
+  const [birthdayOpen, setBirthdayOpen] = useState(false);
+
+  useEffect(() => {
+    const celebration = currentUser?.loginCelebration;
+    if (!celebration?.birthdayToday || !currentUser?.id || !celebration.date) return;
+    const storageKey = `nua-birthday-seen:${currentUser.id}:${celebration.date}`;
+    if (shownBirthdayCelebrations.has(storageKey)) return;
+    try {
+      if (window.localStorage.getItem(storageKey)) return;
+      window.localStorage.setItem(storageKey, '1');
+    } catch {
+      // Keep this authenticated session guarded if storage is blocked.
+    }
+    shownBirthdayCelebrations.add(storageKey);
+    setBirthdayOpen(true);
+  }, [currentUser]);
 
   const isOutsideMobileDialog = (e, dialog) => {
     const r = dialog.getBoundingClientRect();
@@ -88,7 +109,7 @@ export function AppLayout() {
           }
           mobilePressedOutsideRef.current = false;
         }}
-        className="md:hidden m-0 h-dvh max-h-dvh w-72 max-w-[82vw] bg-sidebar p-0 border-0 shadow-2xl backdrop:bg-[#101B31]/60 open:flex open:flex-col"
+        className="md:hidden m-0 h-dvh max-h-dvh w-72 max-w-[82vw] bg-sidebar p-0 border-0 shadow-2xl backdrop:bg-[var(--color-drawer-backdrop)] open:flex open:flex-col"
       >
         <Sidebar
           isMobile={true}
@@ -121,6 +142,7 @@ export function AppLayout() {
 
       <GlobalSearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
       <HelpModal isOpen={helpOpen} onClose={() => setHelpOpen(false)} />
+      {birthdayOpen && <BirthdayCelebration name={currentUser?.fullName || currentUser?.name || 'there'} onClose={() => setBirthdayOpen(false)} />}
     </div>
   );
 }

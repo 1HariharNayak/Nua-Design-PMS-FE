@@ -6,6 +6,7 @@ export const PERMISSIONS = Object.freeze({
   USERS_READ_ANY: 'users:read_any',
   USERS_CREATE_ADMIN: 'users:create_admin',
   USERS_CREATE_EMPLOYEE: 'users:create_employee',
+  USERS_UPDATE_EMPLOYEE: 'users:update_employee',
   USERS_UPDATE_ANY: 'users:update_any',
   USERS_MANAGE_STATUS: 'users:manage_status',
 
@@ -17,6 +18,7 @@ export const PERMISSIONS = Object.freeze({
   PROJECTS_DELETE: 'projects:delete',
   PROJECTS_ASSIGN_ADMINS: 'projects:assign_admins',
   PROJECTS_ASSIGN_EMPLOYEES: 'projects:assign_employees',
+  PROJECTS_MANAGE_LIFECYCLE: 'projects:manage_lifecycle',
 
   TASKS_CREATE: 'tasks:create',
   TASKS_READ_ALL: 'tasks:read_all',
@@ -39,16 +41,26 @@ export const PERMISSIONS = Object.freeze({
   SETTINGS_MANAGE: 'settings:manage',
 });
 
+const SUPER_ADMIN_PROJECT_MUTATIONS = new Set([
+  PERMISSIONS.PROJECTS_CREATE,
+  PERMISSIONS.PROJECTS_UPDATE_ANY,
+  PERMISSIONS.PROJECTS_UPDATE_ASSIGNED,
+  PERMISSIONS.PROJECTS_ASSIGN_ADMINS,
+  PERMISSIONS.PROJECTS_ASSIGN_EMPLOYEES,
+]);
+
 export const ROLE_PERMISSIONS = Object.freeze({
-  [ROLES.SUPER_ADMIN]: Object.freeze(Object.values(PERMISSIONS)),
+  [ROLES.SUPER_ADMIN]: Object.freeze(Object.values(PERMISSIONS).filter((permission) => !SUPER_ADMIN_PROJECT_MUTATIONS.has(permission))),
 
   [ROLES.ADMIN]: Object.freeze([
     PERMISSIONS.USERS_LIST,
     PERMISSIONS.USERS_READ_DIRECTORY,
     PERMISSIONS.USERS_READ_ANY,
     PERMISSIONS.PROJECTS_READ_ASSIGNED,
+    PERMISSIONS.PROJECTS_CREATE,
     PERMISSIONS.PROJECTS_UPDATE_ASSIGNED,
     PERMISSIONS.PROJECTS_ASSIGN_EMPLOYEES,
+    PERMISSIONS.PROJECTS_MANAGE_LIFECYCLE,
     PERMISSIONS.TASKS_CREATE,
     PERMISSIONS.TASKS_READ_ASSIGNED,
     PERMISSIONS.TASKS_ASSIGN,
@@ -66,6 +78,8 @@ export const ROLE_PERMISSIONS = Object.freeze({
     PERMISSIONS.USERS_READ_DIRECTORY,
     PERMISSIONS.PROJECTS_READ_ASSIGNED,
     PERMISSIONS.TASKS_READ_ASSIGNED,
+    PERMISSIONS.TASKS_CREATE,
+    PERMISSIONS.TASKS_ASSIGN,
     PERMISSIONS.TASKS_UPDATE_OWN_PROGRESS,
     PERMISSIONS.TASKS_SUBMIT_REVIEW,
     PERMISSIONS.TASKS_COMMENT,
@@ -88,13 +102,23 @@ export const PERMISSION_CATALOG = Object.freeze([
   },
   {
     category: 'User Governance',
+    key: PERMISSIONS.USERS_UPDATE_EMPLOYEE,
+    label: 'Edit Employee Profiles',
+  },
+  {
+    category: 'User Governance',
     key: PERMISSIONS.USERS_LIST,
     label: 'View Full Roster Contacts & Status',
   },
   {
     category: 'Projects',
     key: PERMISSIONS.PROJECTS_CREATE,
-    label: 'Create & Delete Projects',
+    label: 'Create Projects',
+  },
+  {
+    category: 'Projects',
+    key: PERMISSIONS.PROJECTS_DELETE,
+    label: 'Delete Assigned Projects',
   },
   {
     category: 'Projects',
@@ -110,6 +134,11 @@ export const PERMISSION_CATALOG = Object.freeze([
     category: 'Projects',
     key: PERMISSIONS.PROJECTS_UPDATE_ASSIGNED,
     label: 'Manage Permitted Projects & Assign Employees',
+  },
+  {
+    category: 'Projects',
+    key: PERMISSIONS.PROJECTS_MANAGE_LIFECYCLE,
+    label: 'Change Status or Reopen Assigned Projects',
   },
   {
     category: 'Tasks & Review',

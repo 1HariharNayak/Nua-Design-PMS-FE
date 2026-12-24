@@ -119,7 +119,7 @@ export function Settings() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {[
                 { id: 'light', label: 'Light Mode', desc: 'Crisp navy & white surfaces', icon: Sun },
-                { id: 'dark', label: 'Dark Mode', desc: 'Deep slate workspace surfaces', icon: Moon },
+                { id: 'dark', label: 'Teal & Green Dark Mode', desc: 'Deep forest surfaces with teal accents', icon: Moon },
                 { id: 'system', label: 'System Default', desc: 'Follow OS preference', icon: Monitor },
               ].map((opt) => {
                 const Icon = opt.icon;

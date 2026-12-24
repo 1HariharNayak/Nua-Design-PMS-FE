@@ -8,15 +8,12 @@ import {
   CartesianGrid,
   Legend,
 } from 'recharts';
-import { THEME_COLORS } from '../../constants/theme';
-import { useTheme } from '../../context/ThemeContext';
 
 export function MonthlyCompletionChart({ data = [] }) {
-  const { isDark } = useTheme();
-  const gridColor = isDark ? '#23324D' : THEME_COLORS.border;
-  const axisTextColor = isDark ? '#94A3B8' : THEME_COLORS.secondaryText;
-  const completedColor = isDark ? '#3B82F6' : THEME_COLORS.primary;
-  const plannedColor = isDark ? '#334155' : '#CBD5E1';
+  const gridColor = 'var(--color-chart-grid)';
+  const axisTextColor = 'var(--color-chart-axis)';
+  const completedColor = 'var(--color-chart-completed)';
+  const plannedColor = 'var(--color-chart-muted)';
 
   return (
     <div className="bg-card rounded-xl border border-hairline p-5 shadow-xs h-full flex flex-col justify-between">
@@ -32,7 +29,7 @@ export function MonthlyCompletionChart({ data = [] }) {
       <div className="h-64">
         {data.length === 0 ? (
           <div className="h-full flex items-center justify-center text-xs text-muted border border-dashed border-hairline rounded-lg bg-canvas/40">
-            Monthly velocity metrics connect in Phase 7
+            No completed task history is available for this period.
           </div>
         ) : (
           <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={240}>

@@ -1,583 +1,195 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  Activity,
-  AlertCircle,
-  AlertTriangle,
-  ArrowRight,
-  Calendar,
-  CheckCircle2,
-  CheckSquare,
-  Clock,
-  Flag,
-  FolderKanban,
-  Plus,
-  Users,
-} from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Clock, FolderKanban, Plus } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { useToast } from '../context/ToastContext';
-import { PHASE2_DASHBOARD_PREVIEW } from '../constants/phase2PreviewLayoutData';
 import { getGreeting } from '../utils/formatters';
 import { StatCard } from '../components/dashboard/StatCard';
 import { ProjectProgressChart } from '../components/dashboard/ProjectProgressChart';
-import { TaskStatusChart } from '../components/dashboard/TaskStatusChart';
-import { MonthlyCompletionChart } from '../components/dashboard/MonthlyCompletionChart';
-import { DataTable } from '../components/common/Table';
-import { PriorityBadge, StatusBadge, TypeBadge } from '../components/common/Badge';
+import { ProjectStatusChart } from '../components/dashboard/ProjectStatusChart';
 import { Button } from '../components/common/Button';
-import { ProgressBar } from '../components/common/ProgressBar';
-import { EmptyState } from '../components/common/EmptyState';
-import { Modal } from '../components/common/Modal';
+import { ProjectFormModal } from '../components/projects/ProjectFormModal';
+import { dashboardService } from '../services/dashboardService';
+import { extractApiError } from '../services/apiClient';
+import { PersonAvatar } from '../components/common/PersonAvatar';
 
+const REPORTING_PERIODS = [
+  { label: 'This Month', value: 'month' },
+  { label: 'This Quarter', value: 'quarter' },
+  { label: 'YTD', value: 'ytd' },
+];
+
+const EMPTY_KPIS = {
+  totalProjects: 0,
+  activeProjects: 0,
+  completedProjects: 0,
+  onHoldProjects: 0,
+};
 export function Dashboard() {
-  const { currentUser, isDevPreviewSession, isEmployee, canCreateProject } = useAuth();
-  const { showToast } = useToast();
   const navigate = useNavigate();
+  const {
+    currentUser,
+    isEmployee,
+    isDevPreviewSession,
+    canCreateProject,
+    canAssignProjectAdmins,
+    canAssignProjectEmployees,
+  } = useAuth();
+  const [selectedPeriod, setSelectedPeriod] = useState('quarter');
+  const [dashboard, setDashboard] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [createProjectOpen, setCreateProjectOpen] = useState(false);
 
-  const [selectedPeriod, setSelectedPeriod] = useState('This Quarter');
-  const [sortBy, setSortBy] = useState('progress');
-  const [sortDirection, setSortDirection] = useState('desc');
-  const [previewCreateOpen, setPreviewCreateOpen] = useState(false);
-
-  // In Phase 2, show structural preview data ONLY during Dev Preview sessions;
-  // real production/API sessions start clean until Phase 7 backend aggregations connect.
-  const preview = isDevPreviewSession ? PHASE2_DASHBOARD_PREVIEW : null;
-
-  const kpis = preview?.kpis || {
-    totalProjects: 0,
-    activeProjects: 0,
-    completedProjects: 0,
-    onHoldProjects: 0,
-    totalTasks: 0,
-    overdueTasks: 0,
-  };
-
-  const projects = preview?.projects || [];
-  const sortedProjects = [...projects].sort((a, b) => {
-    const dir = sortDirection === 'asc' ? 1 : -1;
-    if (sortBy === 'progress') return (a.progress - b.progress) * dir;
-    return String(a[sortBy] || '').localeCompare(String(b[sortBy] || '')) * dir;
-  });
-
-  const handleSort = (key) => {
-    if (sortBy === key) {
-      setSortDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'));
-    } else {
-      setSortBy(key);
-      setSortDirection('asc');
+  const loadDashboard = useCallback(async () => {
+    if (isDevPreviewSession) {
+      setDashboard(null);
+      setError('Sign in with a backend account to load live dashboard data.');
+      setIsLoading(false);
+      return;
     }
-  };
 
-  const projectColumns = [
-    {
-      key: 'name',
-      header: 'Project',
-      sortable: true,
-      render: (row) => (
-        <div className="min-w-0">
-          <div className="font-semibold text-ink group-hover:text-accent transition-colors truncate">
-            {row.name}
-          </div>
-          <div className="text-[11px] text-muted font-mono truncate">
-            {row.code} • {row.location}
-          </div>
-        </div>
-      ),
-    },
-    {
-      key: 'type',
-      header: 'Type',
-      render: (row) => <TypeBadge type={row.type} />,
-    },
-    {
-      key: 'status',
-      header: 'Status',
-      sortable: true,
-      render: (row) => <StatusBadge status={row.status} size="xs" />,
-    },
-    {
-      key: 'manager',
-      header: 'Lead PM',
-      render: (row) => <span className="font-medium text-ink">{row.manager}</span>,
-    },
-    {
-      key: 'tasksSummary',
-      header: 'Tasks',
-      render: (row) => <span className="font-mono font-semibold text-ink">{row.tasksSummary}</span>,
-    },
-    {
-      key: 'progress',
-      header: 'Progress',
-      sortable: true,
-      render: (row) => (
-        <div className="flex items-center gap-2 min-w-[120px]">
-          <ProgressBar value={row.progress} size="sm" className="flex-1" />
-          <span className="font-mono font-bold text-ink w-8 text-right">{row.progress}%</span>
-        </div>
-      ),
-    },
+    setIsLoading(true);
+    setError('');
+    try {
+      const response = await dashboardService.get(selectedPeriod);
+      setDashboard(response?.data || null);
+    } catch (loadError) {
+      setError(extractApiError(loadError, 'Could not load dashboard data.'));
+    } finally {
+      setIsLoading(false);
+    }
+  }, [isDevPreviewSession, selectedPeriod]);
+
+  useEffect(() => {
+    loadDashboard();
+  }, [loadDashboard]);
+
+  const kpis = dashboard?.kpis || EMPTY_KPIS;
+  const name = currentUser?.fullName || currentUser?.name || 'there';
+
+  const cards = [
+    { title: 'Total Projects', value: kpis.totalProjects, description: 'Started in this period', icon: FolderKanban, variant: 'info', route: '/projects' },
+    { title: 'Active Projects', value: kpis.activeProjects, description: 'Currently in execution', icon: Clock, variant: 'primary', route: '/projects' },
+    { title: 'Completed Projects', value: kpis.completedProjects, description: 'Marked completed', icon: CheckCircle2, variant: 'success', route: '/projects' },
+    { title: 'On Hold Projects', value: kpis.onHoldProjects, description: 'Currently on hold', icon: AlertTriangle, variant: 'warning', route: '/projects' },
   ];
-
-  // Employee Role View (matching constructa-app role-specific dashboard)
-  if (isEmployee) {
-    const deadlines = preview?.deadlines || [];
-    return (
-      <div className="space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-6 bg-card rounded-xl border border-hairline shadow-xs">
-          <div>
-            <div className="flex items-center gap-2 mb-1.5">
-              <span className="w-2 h-2 rounded-full bg-accent" />
-              <span className="text-[11px] font-bold text-accent uppercase tracking-wider">
-                Field &amp; Design Specialist Workspace
-              </span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">
-              {getGreeting(currentUser?.name)}
-            </h1>
-            <p className="text-xs sm:text-sm text-muted mt-1">
-              Track assigned architectural drawings, deliverables, and site deadlines.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Button variant="secondary" size="sm" icon={FolderKanban} onClick={() => navigate('/projects')}>
-              My Projects
-            </Button>
-            <Button variant="primary" size="sm" icon={CheckSquare} onClick={() => navigate('/tasks')}>
-              My Tasks
-            </Button>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <StatCard title="My Projects" value={preview ? 4 : 0} description="Assigned studios" icon={FolderKanban} variant="default" />
-          <StatCard title="In Progress" value={preview ? 6 : 0} description="Active deliverables" icon={Clock} variant="primary" />
-          <StatCard title="Overdue Tasks" value={preview ? 1 : 0} description="Immediate attention" icon={AlertCircle} variant="danger" />
-          <StatCard title="Completed" value={preview ? 14 : 0} description="Approved submissions" icon={CheckCircle2} variant="success" />
-        </div>
-
-        <div className="bg-card rounded-xl border border-hairline p-5 shadow-xs">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h2 className="text-sm sm:text-base font-bold text-ink">Assigned Deliverables</h2>
-              <p className="text-xs text-muted mt-0.5">
-                Interactive task updates, drawing uploads, and review submissions connect in Phase 6
-              </p>
-            </div>
-            <Button variant="outline" size="xs" onClick={() => navigate('/board')}>
-              Open Task Board
-            </Button>
-          </div>
-
-          {deadlines.length === 0 ? (
-            <EmptyState
-              icon={CheckSquare}
-              title="No tasks assigned yet"
-              description="Live employee task assignments will appear here once Phase 6 & Phase 7 APIs are connected."
-            />
-          ) : (
-            <div className="space-y-3">
-              {deadlines.map((task) => (
-                <div
-                  key={task.id}
-                  onClick={() => navigate('/tasks')}
-                  className="p-4 rounded-xl border border-hairline hover:border-accent/40 hover:bg-row-hover transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                >
-                  <div>
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-canvas border border-hairline text-ink">
-                        {task.id}
-                      </span>
-                      <PriorityBadge priority={task.priority} size="xs" />
-                      <span className="text-xs text-muted">{task.project}</span>
-                    </div>
-                    <h3 className="text-sm font-semibold text-ink">{task.title}</h3>
-                  </div>
-                  <div className="flex items-center gap-3 text-xs font-mono">
-                    <span className={task.overdue ? 'text-danger-text font-bold' : 'text-muted'}>
-                      Due {task.dueDate}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="space-y-6">
-      {/* Executive Welcome Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-5 sm:p-6 bg-card rounded-xl border border-hairline shadow-xs">
+      <header className="flex flex-col gap-4 rounded-xl border border-hairline bg-card p-5 shadow-xs sm:flex-row sm:items-center sm:justify-between sm:p-6">
         <div>
-          <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-            <span className="w-2 h-2 rounded-full bg-accent" />
-            <span className="text-[11px] font-bold text-accent uppercase tracking-wider">
-              Executive Portfolio Overview
+          <div className="mb-1.5 flex items-center gap-2">
+            <span className="h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
+            <span className="text-[11px] font-bold uppercase tracking-wider text-accent">
+              {isEmployee ? 'My Project Workspace' : 'Project Portfolio Overview'}
             </span>
-            {isDevPreviewSession && (
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-accent-soft text-accent border border-accent-border">
-                Phase 2 UI Shell (Live MongoDB data connects in Phase 7)
-              </span>
-            )}
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">
-            {getGreeting(currentUser?.name)}
-          </h1>
-          <p className="text-xs sm:text-sm text-muted mt-1">
-            Monitor architectural design milestones, construction deliverables, and studio workloads.
+          <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">{getGreeting(name)}</h1>
+          <p className="mt-1 text-xs text-muted sm:text-sm">
+            {isEmployee
+              ? 'Track your assigned projects and completion progress.'
+              : 'Monitor project delivery and completion across your portfolio.'}
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 flex-wrap sm:flex-nowrap">
-          <div className="flex items-center gap-1 bg-canvas border border-hairline rounded-lg p-0.5 text-xs">
-            {['This Month', 'This Quarter', 'YTD'].map((period) => (
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex items-center gap-1 rounded-lg border border-hairline bg-canvas p-0.5" aria-label="Dashboard reporting period">
+            {REPORTING_PERIODS.map(({ label, value }) => (
               <button
-                key={period}
+                key={value}
                 type="button"
-                onClick={() => {
-                  setSelectedPeriod(period);
-                  showToast(`Reporting horizon set to ${period}`, 'info');
-                }}
-                className={`px-2.5 py-1 text-xs font-medium rounded-md transition-all cursor-pointer ${
-                  selectedPeriod === period
-                    ? 'bg-card text-accent shadow-xs font-semibold border border-hairline/70'
-                    : 'text-muted hover:text-ink'
-                }`}
+                aria-pressed={selectedPeriod === value}
+                onClick={() => setSelectedPeriod(value)}
+                className={`rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors ${selectedPeriod === value ? 'border-hairline bg-card font-semibold text-accent shadow-xs' : 'border-transparent text-muted hover:text-ink'}`}
               >
-                {period}
+                {label}
               </button>
             ))}
           </div>
-
-          {canCreateProject && (
-            <Button
-              variant="primary"
-              size="sm"
-              icon={Plus}
-              onClick={() => setPreviewCreateOpen(true)}
-            >
+          {!isEmployee && canCreateProject && !isDevPreviewSession && (
+            <Button variant="primary" size="sm" icon={Plus} onClick={() => setCreateProjectOpen(true)}>
               New Project
             </Button>
           )}
         </div>
-      </div>
+      </header>
 
-      {/* 6 KPI Stat Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3.5">
-        <StatCard
-          title="Total Projects"
-          value={kpis.totalProjects}
-          description="All sites"
-          trend={preview ? 'Portfolio' : 'Phase 7'}
-          trendPositive={true}
-          icon={FolderKanban}
-          variant="default"
-          onClick={() => navigate('/projects')}
-        />
-        <StatCard
-          title="Active Sites"
-          value={kpis.activeProjects}
-          description="In execution"
-          trend={preview ? 'On track' : 'Phase 7'}
-          trendPositive={true}
-          icon={Clock}
-          variant="primary"
-          onClick={() => navigate('/projects')}
-        />
-        <StatCard
-          title="Completed"
-          value={kpis.completedProjects}
-          description="Handed over"
-          trend={preview ? 'Verified' : 'Phase 7'}
-          trendPositive={true}
-          icon={CheckCircle2}
-          variant="success"
-          onClick={() => navigate('/projects')}
-        />
-        <StatCard
-          title="On Hold"
-          value={kpis.onHoldProjects}
-          description="Clearance"
-          trend={preview ? 'Review' : 'Phase 7'}
-          trendPositive={false}
-          icon={AlertTriangle}
-          variant="warning"
-          onClick={() => navigate('/projects')}
-        />
-        <StatCard
-          title="Total Tasks"
-          value={kpis.totalTasks}
-          description="Deliverables"
-          trend={preview ? 'Active' : 'Phase 7'}
-          trendPositive={true}
-          icon={CheckSquare}
-          variant="info"
-          onClick={() => navigate('/tasks')}
-        />
-        <StatCard
-          title="Overdue"
-          value={kpis.overdueTasks}
-          description="Past due"
-          trend={preview ? 'Priority' : 'Phase 7'}
-          trendPositive={false}
-          icon={AlertCircle}
-          variant="danger"
-          onClick={() => navigate('/tasks')}
-        />
-      </div>
+      {error && (
+        <div role="alert" className={`flex items-center justify-between gap-3 rounded-lg border p-3 text-xs ${isDevPreviewSession ? 'border-info-border bg-info-soft text-info-text' : 'border-danger-border bg-danger-soft text-danger-text'}`}>
+          <span>{error}</span>
+          {!isDevPreviewSession && <Button size="xs" variant="outline" onClick={loadDashboard}>Retry</Button>}
+        </div>
+      )}
 
-      {/* Analytics Row 1 */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <section className="grid grid-cols-2 gap-3.5 md:grid-cols-4" aria-label="Project metrics">
+        {cards.map((card) => (
+          <StatCard
+            key={card.title}
+            title={card.title}
+            value={isLoading ? '—' : card.value}
+            description={card.description}
+            icon={card.icon}
+            variant={card.variant}
+            onClick={() => navigate(card.route)}
+          />
+        ))}
+      </section>
+
+      <section className="grid grid-cols-1 gap-6 lg:grid-cols-3" aria-label="Project reports">
         <div className="lg:col-span-2">
-          <ProjectProgressChart projects={projects} />
+          <ProjectProgressChart projects={dashboard?.projects || []} />
         </div>
         <div className="lg:col-span-1">
-          <TaskStatusChart summary={preview?.taskDistribution || []} />
+          <ProjectStatusChart summary={dashboard?.projectDistribution || []} />
         </div>
-      </div>
+      </section>
 
-      {/* Analytics Row 2 */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <MonthlyCompletionChart data={preview?.monthlyVelocity || []} />
-
-        <div className="bg-card rounded-xl border border-hairline p-5 shadow-xs flex flex-col justify-between">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <div className="flex items-center gap-1.5 mb-0.5">
-                <Flag className="w-4 h-4 text-accent" aria-hidden="true" />
-                <h2 className="text-sm sm:text-base font-bold text-ink">
-                  Project Timeline &amp; Key Milestones
-                </h2>
-              </div>
-              <p className="text-xs text-muted">
-                Critical path milestones requiring approvals and handovers
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => navigate('/milestones')}
-              className="text-xs font-semibold text-accent hover:text-accent-hover cursor-pointer"
-            >
-              View Roadmap →
-            </button>
-          </div>
-
-          {!preview?.milestones?.length ? (
-            <EmptyState
-              icon={Flag}
-              title="No milestones queued"
-              description="Stage gates and critical milestones will sync here in Phase 5."
-            />
-          ) : (
-            <div className="space-y-3">
-              {preview.milestones.map((m) => (
-                <div
-                  key={m.id}
-                  onClick={() => navigate('/milestones')}
-                  className="p-3 bg-card border border-divider rounded-lg hover:border-hairline hover:bg-row-hover transition-colors cursor-pointer"
-                >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div>
-                      <h3 className="text-xs font-semibold text-ink">{m.title}</h3>
-                      <span className="text-[11px] text-muted">{m.project}</span>
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-[11px] text-muted flex items-center gap-1 font-mono">
-                        <Calendar className="w-3 h-3" aria-hidden="true" />
-                        {m.targetDate}
-                      </span>
-                      <StatusBadge status={m.status} size="xs" />
-                    </div>
-                  </div>
-                  <div className="mt-2.5 flex items-center gap-2">
-                    <ProgressBar value={m.progress} size="sm" className="flex-1" />
-                    <span className="text-[10px] font-mono font-bold text-muted w-7 text-right">
-                      {m.progress}%
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Portfolio Table Styling Verification */}
-      <div className="space-y-3">
-        <div className="flex items-center justify-between">
+      <section className="rounded-xl border border-hairline bg-card p-4 shadow-xs sm:p-5" aria-labelledby="celebrations-heading">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="text-sm sm:text-base font-bold text-ink">
-              Capital Projects Portfolio Snapshot
-            </h2>
-            <p className="text-xs text-muted">
-              Sortable portfolio summary built with the reusable semantic DataTable component
-            </p>
+            <p className="text-[10px] font-bold uppercase tracking-[.14em] text-accent">Studio moments</p>
+            <h2 id="celebrations-heading" className="mt-1 text-lg font-bold text-ink">Birthdays &amp; Anniversaries</h2>
           </div>
-          <Button variant="ghost" size="xs" icon={ArrowRight} iconPosition="right" onClick={() => navigate('/projects')}>
-            Open Projects
-          </Button>
+          <span className="text-xs text-muted">Today and the next 30 days</span>
         </div>
-
-        <DataTable
-          caption="Portfolio projects progress summary"
-          columns={projectColumns}
-          data={sortedProjects}
-          sortBy={sortBy}
-          sortDirection={sortDirection}
-          onSort={handleSort}
-          onRowClick={(row) => navigate(`/projects/${row.id}`)}
-          emptyTitle="No portfolio projects loaded"
-          emptyDescription="Project records from MongoDB will populate in Phase 5."
-        />
-      </div>
-
-      {/* Lower 3-Column Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Deadlines */}
-        <div className="bg-card rounded-xl border border-hairline p-5 shadow-xs">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-sm sm:text-base font-bold text-ink">Deadlines &amp; Urgent Items</h2>
-            <button
-              type="button"
-              onClick={() => navigate('/tasks')}
-              className="text-xs font-semibold text-accent hover:underline cursor-pointer"
-            >
-              Tasks →
-            </button>
-          </div>
-          {!preview?.deadlines?.length ? (
-            <p className="text-xs text-muted py-6 text-center">No upcoming deadlines loaded.</p>
-          ) : (
-            <div className="space-y-2.5">
-              {preview.deadlines.map((d) => (
-                <div
-                  key={d.id}
-                  onClick={() => navigate('/tasks')}
-                  className="flex items-center justify-between p-2.5 rounded-lg border border-divider hover:bg-row-hover transition-colors text-xs cursor-pointer gap-2"
-                >
-                  <div className="min-w-0">
-                    <div className="font-semibold text-ink truncate">{d.title}</div>
-                    <div className="text-[11px] text-muted truncate">
-                      {d.id} • {d.project}
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <span className={`font-mono text-[11px] ${d.overdue ? 'text-danger-text font-bold' : 'text-muted'}`}>
-                      {d.dueDate}
-                    </span>
-                    <PriorityBadge priority={d.priority} size="xs" />
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <CelebrationGroup title="Today's birthdays" entries={dashboard?.celebrations?.todaysBirthdays || []} kind="birthday" empty="No birthdays today" loading={isLoading} />
+          <CelebrationGroup title="Upcoming birthdays" entries={dashboard?.celebrations?.upcomingBirthdays || []} kind="birthday" empty="No birthdays in the next 30 days" loading={isLoading} />
+          <CelebrationGroup title="Today's work anniversaries" entries={dashboard?.celebrations?.todaysAnniversaries || []} kind="anniversary" empty="No work anniversaries today" loading={isLoading} />
+          <CelebrationGroup title="Upcoming work anniversaries" entries={dashboard?.celebrations?.upcomingAnniversaries || []} kind="anniversary" empty="No upcoming work anniversaries" loading={isLoading} />
         </div>
+      </section>
 
-        {/* Recent Activity */}
-        <div className="bg-card rounded-xl border border-hairline p-5 shadow-xs">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-1.5">
-              <Activity className="w-4 h-4 text-accent" aria-hidden="true" />
-              <h2 className="text-sm sm:text-base font-bold text-ink">Recent Site Activity</h2>
-            </div>
-            <button
-              type="button"
-              onClick={() => navigate('/activity')}
-              className="text-xs font-semibold text-accent hover:underline cursor-pointer"
-            >
-              Logs →
-            </button>
-          </div>
-          {!preview?.activities?.length ? (
-            <p className="text-xs text-muted py-6 text-center">Audit activity stream connects in Phase 10.</p>
-          ) : (
-            <div className="space-y-3">
-              {preview.activities.map((act) => (
-                <div key={act.id} className="p-2.5 rounded-lg bg-canvas/60 border border-divider text-xs">
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold text-ink">{act.actor}</span>
-                    <span className="text-[10px] font-mono text-muted">{act.time}</span>
-                  </div>
-                  <p className="text-muted mt-0.5">
-                    {act.action} <span className="font-medium text-ink">{act.target}</span>
-                  </p>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+      <ProjectFormModal
+        isOpen={createProjectOpen}
+        onClose={() => setCreateProjectOpen(false)}
+        currentUser={currentUser}
+        canAssignProjectAdmins={canAssignProjectAdmins}
+        canAssignProjectEmployees={canAssignProjectEmployees}
+        onSaved={loadDashboard}
+      />
+    </div>
+  );
+}
 
-        {/* Team Workload */}
-        <div className="bg-card rounded-xl border border-hairline p-5 shadow-xs">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-1.5">
-              <Users className="w-4 h-4 text-accent" aria-hidden="true" />
-              <h2 className="text-sm sm:text-base font-bold text-ink">Studio Workload</h2>
-            </div>
-            <button
-              type="button"
-              onClick={() => navigate('/team')}
-              className="text-xs font-semibold text-accent hover:underline cursor-pointer"
-            >
-              Team →
-            </button>
-          </div>
-          {!preview?.workload?.length ? (
-            <p className="text-xs text-muted py-6 text-center">Workload telemetry connects in Phase 8.</p>
-          ) : (
-            <div className="space-y-3">
-              {preview.workload.map((member) => (
-                <div key={member.name} className="p-2.5 rounded-lg border border-divider text-xs">
-                  <div className="flex items-center justify-between mb-1.5">
-                    <div>
-                      <span className="font-semibold text-ink block">{member.name}</span>
-                      <span className="text-[10px] text-muted">{member.role}</span>
-                    </div>
-                    <div className="text-right font-mono">
-                      <span className="font-bold text-ink">{member.capacity}%</span>
-                      <span className="text-[10px] text-muted block">{member.active} active</span>
-                    </div>
-                  </div>
-                  <ProgressBar value={member.capacity} size="xs" />
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Phase 2 Reusable Modal Preview */}
-      <Modal
-        isOpen={previewCreateOpen}
-        onClose={() => setPreviewCreateOpen(false)}
-        title="Initiate New Construction Project"
-        subtitle="Full project creation & MongoDB persistence activates in Phase 5"
-        maxWidth="max-w-lg"
-        footer={
-          <>
-            <Button variant="secondary" size="sm" onClick={() => setPreviewCreateOpen(false)}>
-              Close
-            </Button>
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={() => {
-                setPreviewCreateOpen(false);
-                navigate('/projects');
-              }}
-            >
-              Go to All Projects
-            </Button>
-          </>
-        }
-      >
-        <p className="text-xs text-muted leading-relaxed">
-          This modal demonstrates the migrated native <code className="font-mono text-ink">&lt;dialog&gt;</code> shell with architectural typography, ESC/backdrop light-dismiss, and scroll containment. Complete Project CRUD fields, Project ID generation, and team assignments will be wired in Phase 5.
-        </p>
-      </Modal>
+function CelebrationGroup({ title, entries, kind, empty, loading }) {
+  return (
+    <div className="min-h-36 rounded-lg border border-hairline bg-canvas/60 p-3">
+      <h3 className="mb-2 text-xs font-bold text-ink">{title}</h3>
+      {loading ? (
+        <p className="rounded-md border border-dashed border-hairline px-2.5 py-3 text-[11px] text-muted">Loading celebrations…</p>
+      ) : entries.length === 0 ? (
+        <p className="rounded-md border border-dashed border-hairline px-2.5 py-3 text-[11px] text-muted">{empty}</p>
+      ) : (
+        <ul className="space-y-2">
+          {entries.slice(0, 6).map((entry) => (
+            <li key={`${entry.userId}:${entry.date}`} className="flex min-w-0 items-center gap-2 rounded-md border border-hairline/70 bg-card px-2 py-2">
+              <PersonAvatar person={{ fullName: entry.name, profileImage: entry.profileImage }} size="sm" />
+              <span className="min-w-0 flex-1"><span className="block truncate text-xs font-semibold text-ink">{entry.name}</span><span className="block text-[10px] text-muted">{kind === 'anniversary' ? `${entry.years} ${entry.years === 1 ? 'year' : 'years'}${entry.milestone ? ' · milestone' : ''}` : entry.daysUntil === 0 ? 'Today' : `In ${entry.daysUntil} days`}</span></span>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

@@ -36,6 +36,54 @@ export const APP_CONFIG = Object.freeze({
 });
 
 export const STATUS_COLORS = Object.freeze({
+  Initiated: {
+    id: 'Initiated',
+    label: 'Initiated',
+    hex: '#3184D8',
+    dot: 'bg-info',
+    badge: 'bg-info-soft text-info-text border-info-border',
+    progressBg: 'bg-info',
+  },
+  'Reassignment Requested': {
+    id: 'Reassignment Requested',
+    label: 'Reassignment Requested',
+    hex: '#E9A126',
+    dot: 'bg-warning',
+    badge: 'bg-warning-soft text-warning-text border-warning-border',
+    progressBg: 'bg-warning',
+  },
+  Draft: {
+    id: 'Draft',
+    label: 'Draft',
+    hex: '#64748B',
+    dot: 'bg-slate-token',
+    badge: 'bg-slate-soft text-slate-token border-slate-border',
+    progressBg: 'bg-slate-token',
+  },
+  'Pending Approval': {
+    id: 'Pending Approval',
+    label: 'Pending Approval',
+    hex: '#E9A126',
+    dot: 'bg-warning',
+    badge: 'bg-warning-soft text-warning-text border-warning-border',
+    progressBg: 'bg-warning',
+  },
+  Approved: {
+    id: 'Approved',
+    label: 'Approved',
+    hex: '#16865C',
+    dot: 'bg-success',
+    badge: 'bg-success-soft text-success-text border-success-border',
+    progressBg: 'bg-success',
+  },
+  Rejected: {
+    id: 'Rejected',
+    label: 'Rejected',
+    hex: '#D94350',
+    dot: 'bg-danger',
+    badge: 'bg-danger-soft text-danger-text border-danger-border',
+    progressBg: 'bg-danger',
+  },
   Active: {
     id: 'Active',
     label: 'Active',

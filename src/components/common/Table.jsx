@@ -1,6 +1,5 @@
 import { useId } from 'react';
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
-import { TableSkeleton } from './LoadingState';
 import { EmptyState } from './EmptyState';
 
 export function DataTable({
@@ -18,12 +17,17 @@ export function DataTable({
   emptyIcon,
   emptyActionText,
   onEmptyAction,
+  getRowClassName,
   className = '',
 }) {
   const captionId = useId();
 
   if (isLoading) {
-    return <TableSkeleton columns={columns.length || 5} rows={5} />;
+    return (
+      <div className={`flex min-h-64 items-center justify-center rounded-xl border border-hairline bg-card ${className}`} role="status" aria-live="polite" aria-label="Loading table results">
+        <span className="h-8 w-8 animate-spin rounded-full border-[3px] border-accent/20 border-t-accent" aria-hidden="true" />
+      </div>
+    );
   }
 
   if (!data || data.length === 0) {
@@ -98,9 +102,18 @@ export function DataTable({
               return (
                 <tr
                   key={rowKey}
-                  onClick={onRowClick ? () => onRowClick(row) : undefined}
-                  className={`transition-colors ${
-                    onRowClick ? 'hover:bg-row-hover cursor-pointer group' : 'hover:bg-row-hover'
+                  tabIndex={onRowClick ? 0 : undefined}
+                  onClick={onRowClick ? (event) => {
+                    if (event.target.closest('button, a, select, input, textarea, summary, [role="button"], [role="menuitem"]')) return;
+                    onRowClick(row, event);
+                  } : undefined}
+                  onKeyDown={onRowClick ? (event) => {
+                    if (event.target !== event.currentTarget || !['Enter', ' '].includes(event.key)) return;
+                    event.preventDefault();
+                    onRowClick(row, event);
+                  } : undefined}
+                  className={`transition-colors ${getRowClassName ? getRowClassName(row) : ''} ${
+                    onRowClick ? 'hover:bg-row-hover cursor-pointer group focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:-outline-offset-2' : 'hover:bg-row-hover'
                   }`}
                 >
                   {columns.map((col) => (

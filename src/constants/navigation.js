@@ -2,13 +2,10 @@ import {
   LayoutDashboard,
   FolderKanban,
   CheckSquare,
-  Kanban,
   Calendar,
   Flag,
   Users,
-  BarChart3,
   Activity,
-  Bell,
   Settings,
 } from 'lucide-react';
 import { ROLES } from './domain';
@@ -52,14 +49,9 @@ export const NAV_GROUPS = [
       {
         to: ROUTES.TASKS,
         label: 'My Tasks',
+        labelByRole: { [ROLES.SUPER_ADMIN]: 'All Tasks', [ROLES.ADMIN]: 'All Tasks' },
         icon: CheckSquare,
         exact: true,
-        roles: [ROLES.SUPER_ADMIN, ROLES.ADMIN, ROLES.EMPLOYEE],
-      },
-      {
-        to: ROUTES.TASK_BOARD,
-        label: 'Task Board',
-        icon: Kanban,
         roles: [ROLES.SUPER_ADMIN, ROLES.ADMIN, ROLES.EMPLOYEE],
       },
       {
@@ -86,13 +78,6 @@ export const NAV_GROUPS = [
         roles: [ROLES.SUPER_ADMIN, ROLES.ADMIN, ROLES.EMPLOYEE],
       },
       {
-        to: ROUTES.REPORTS,
-        label: 'Task Reports',
-        icon: BarChart3,
-        roles: [ROLES.SUPER_ADMIN, ROLES.ADMIN],
-        permission: PERMISSIONS.REPORTS_VIEW_ASSIGNED,
-      },
-      {
         to: ROUTES.ACTIVITY,
         label: 'Activity Logs',
         icon: Activity,
@@ -103,13 +88,6 @@ export const NAV_GROUPS = [
   {
     group: 'SYSTEM',
     items: [
-      {
-        to: ROUTES.NOTIFICATIONS,
-        label: 'Notifications',
-        icon: Bell,
-        hasBadge: true,
-        roles: [ROLES.SUPER_ADMIN, ROLES.ADMIN, ROLES.EMPLOYEE],
-      },
       {
         to: ROUTES.SETTINGS,
         label: 'Settings',

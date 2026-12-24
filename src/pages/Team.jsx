@@ -1,21 +1,18 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
-  Edit3,
-  Power,
+  LoaderCircle,
+  MoreHorizontal,
   Search,
-  ShieldCheck,
-  UserCheck,
   UserPlus,
-  Users,
 } from 'lucide-react';
 import { Button } from '../components/common/Button';
 import { RoleBadge } from '../components/common/Badge';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
 import { DataTable } from '../components/common/Table';
+import { Dropdown } from '../components/common/Dropdown';
 import { PermissionGate } from '../components/common/PermissionGate';
 import { Select } from '../components/common/Select';
-import { StatCard } from '../components/dashboard/StatCard';
 import { MemberFormModal } from '../components/employees/MemberFormModal';
 import { ROLES } from '../constants/domain';
 import { PERMISSIONS } from '../constants/permissions';
@@ -38,14 +35,20 @@ export function Team() {
   const { showToast } = useToast();
 
   const canViewFullRoster = hasPermission(PERMISSIONS.USERS_LIST);
-  const canManageUsers = hasPermission(PERMISSIONS.USERS_CREATE_EMPLOYEE);
+  const canManageUsers = hasPermission(PERMISSIONS.USERS_CREATE_EMPLOYEE)
+    || hasPermission(PERMISSIONS.USERS_UPDATE_EMPLOYEE);
+  const canManageAllRoles = hasPermission(PERMISSIONS.USERS_CREATE_ADMIN);
 
   const [members, setMembers] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
+  const [settledSearchQuery, setSettledSearchQuery] = useState('');
   const [roleFilter, setRoleFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
+  const [settledRoleFilter, setSettledRoleFilter] = useState('All');
+  const [settledStatusFilter, setSettledStatusFilter] = useState('All');
+  const isFiltering = searchQuery !== settledSearchQuery || roleFilter !== settledRoleFilter || statusFilter !== settledStatusFilter;
 
   const [formOpen, setFormOpen] = useState(false);
   const [editingMember, setEditingMember] = useState(null);
@@ -80,14 +83,23 @@ export function Team() {
     fetchRoster();
   }, [fetchRoster]);
 
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setSettledSearchQuery(searchQuery);
+      setSettledRoleFilter(roleFilter);
+      setSettledStatusFilter(statusFilter);
+    }, 220);
+    return () => window.clearTimeout(timer);
+  }, [searchQuery, roleFilter, statusFilter]);
+
   const filteredMembers = useMemo(() => {
-    const q = searchQuery.toLowerCase().trim();
+    const q = settledSearchQuery.toLowerCase().trim();
     return members.filter((member) => {
-      if (roleFilter !== 'All' && member.role !== roleFilter) return false;
+      if (settledRoleFilter !== 'All' && member.role !== settledRoleFilter) return false;
       if (
         canViewFullRoster &&
-        statusFilter !== 'All' &&
-        member.accountStatus !== statusFilter
+        settledStatusFilter !== 'All' &&
+        member.accountStatus !== settledStatusFilter
       ) {
         return false;
       }
@@ -99,15 +111,7 @@ export function Team() {
         String(member.email || '').toLowerCase().includes(q)
       );
     });
-  }, [members, searchQuery, roleFilter, statusFilter, canViewFullRoster]);
-
-  const counts = useMemo(() => {
-    const total = members.length;
-    const admins = members.filter((m) => m.role === ROLES.ADMIN || m.role === ROLES.SUPER_ADMIN).length;
-    const employees = members.filter((m) => m.role === ROLES.EMPLOYEE).length;
-    const active = members.filter((m) => m.accountStatus === 'Active').length;
-    return { total, admins, employees, active };
-  }, [members]);
+  }, [members, settledSearchQuery, settledRoleFilter, settledStatusFilter, canViewFullRoster]);
 
   const handleOpenCreate = () => {
     if (isDevPreviewSession) {
@@ -126,6 +130,10 @@ export function Team() {
     setEditingMember(member);
     setFormOpen(true);
   };
+
+  const canEditMember = (member) => canManageUsers && (
+    canManageAllRoles || member.role === ROLES.EMPLOYEE
+  );
 
   const handleConfirmStatusToggle = async () => {
     if (!statusTarget) return;
@@ -201,7 +209,7 @@ export function Team() {
           },
         ]
       : []),
-    ...(canManageUsers
+    ...(canManageUsers || hasPermission(PERMISSIONS.USERS_MANAGE_STATUS)
       ? [
           {
             key: 'actions',
@@ -211,27 +219,16 @@ export function Team() {
             render: (row) => {
               const isSelf = row.id === currentUser?.id;
               const isActive = row.accountStatus === 'Active';
-              return (
-                <div className="inline-flex items-center justify-end gap-1.5">
-                  <Button
-                    variant="secondary"
-                    size="xs"
-                    icon={Edit3}
-                    onClick={() => handleOpenEdit(row)}
-                  >
-                    Edit
-                  </Button>
-                  <Button
-                    variant={isActive ? 'ghost' : 'success'}
-                    size="xs"
-                    icon={Power}
-                    disabled={isSelf}
-                    title={isSelf ? 'Cannot deactivate your own Super Admin account' : undefined}
-                    onClick={() => setStatusTarget(row)}
-                  >
-                    {isActive ? 'Deactivate' : 'Activate'}
-                  </Button>
-                </div>
+              if (!canEditMember(row) && !hasPermission(PERMISSIONS.USERS_MANAGE_STATUS)) {
+                return <span className="text-muted">—</span>;
+              }
+                return (
+                <Dropdown portal align="right" widthClass="w-48" className="flex justify-end" trigger={({ open, toggle }) => <Button variant="secondary" size="xs" aria-label={`${row.fullName || row.name} actions`} title="Team member actions" aria-expanded={open} onClick={toggle}><MoreHorizontal className="h-4 w-4" aria-hidden="true" /></Button>}>
+                  {({ close }) => <div className="p-1.5" role="menu" aria-label={`${row.fullName || row.name} actions`}>
+                    {canEditMember(row) && <button type="button" role="menuitem" onClick={() => { close(); handleOpenEdit(row); }} className="w-full rounded-lg px-3 py-2 text-left text-xs font-medium text-ink transition-colors hover:bg-row-hover">Edit</button>}
+                    {hasPermission(PERMISSIONS.USERS_MANAGE_STATUS) && <button type="button" role="menuitem" disabled={isSelf} title={isSelf ? 'Cannot deactivate your own Super Admin account' : undefined} onClick={() => { close(); setStatusTarget(row); }} className={`w-full rounded-lg px-3 py-2 text-left text-xs font-medium transition-colors hover:bg-row-hover disabled:opacity-50 ${isActive ? 'text-danger-text' : 'text-success-text'}`}>{isActive ? 'Deactivate' : 'Activate'}</button>}
+                  </div>}
+                </Dropdown>
               );
             },
           },
@@ -262,42 +259,11 @@ export function Team() {
           </p>
         </div>
 
-        <PermissionGate permission={PERMISSIONS.USERS_CREATE_EMPLOYEE}>
+        <PermissionGate anyPermissions={[PERMISSIONS.USERS_CREATE_EMPLOYEE, PERMISSIONS.USERS_UPDATE_EMPLOYEE]}>
           <Button variant="primary" size="md" icon={UserPlus} onClick={handleOpenCreate}>
-            Add Member
+            {canManageAllRoles ? 'Add Member' : 'Add Employee'}
           </Button>
         </PermissionGate>
-      </div>
-
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <StatCard
-          title="Studio Roster"
-          value={counts.total}
-          description="Total visible members"
-          icon={Users}
-          variant="default"
-        />
-        <StatCard
-          title="Leadership & PMs"
-          value={counts.admins}
-          description="Super Admin & Admins"
-          icon={ShieldCheck}
-          variant="primary"
-        />
-        <StatCard
-          title="Design Specialists"
-          value={counts.employees}
-          description="Employee role accounts"
-          icon={Users}
-          variant="info"
-        />
-        <StatCard
-          title="Active Accounts"
-          value={counts.active}
-          description="Authorized to sign in"
-          icon={UserCheck}
-          variant="success"
-        />
       </div>
 
       {loadError && (
@@ -322,7 +288,7 @@ export function Team() {
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search team by ID, name, designation, or email..."
             aria-label="Search team members"
-            className="w-full pl-9 pr-3 py-2 text-xs text-ink bg-input-bg border border-input-border rounded-lg placeholder:text-input-placeholder focus:bg-card focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/15"
+            className="w-full pl-9 pr-9 py-2 text-xs text-ink bg-input-bg border border-input-border rounded-lg placeholder:text-input-placeholder focus:bg-card focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/15"
           />
         </search>
 
@@ -356,14 +322,17 @@ export function Team() {
         </div>
       </div>
 
-      <DataTable
-        caption="Studio team members and RBAC roles"
-        columns={columns}
-        data={filteredMembers}
-        isLoading={isLoading}
-        emptyTitle="No matching studio members"
-        emptyDescription="Try clearing search or role filters to view active personnel."
-      />
+      <div className="relative" aria-busy={isLoading || isFiltering}>
+        {isFiltering && <div className="absolute inset-0 z-20 flex min-h-56 items-center justify-center rounded-lg bg-card/75 backdrop-blur-[1px]" role="status" aria-live="polite"><span className="flex items-center gap-2 rounded-full border border-hairline bg-card px-4 py-2.5 text-sm font-medium text-ink shadow-md"><LoaderCircle className="h-5 w-5 animate-spin text-accent" aria-hidden="true" />Filtering team...</span></div>}
+        <DataTable
+          caption="Studio team members and RBAC roles"
+          columns={columns}
+          data={filteredMembers}
+          isLoading={isLoading}
+          emptyTitle="No matching studio members"
+          emptyDescription="Try clearing search or role filters to view active personnel."
+        />
+      </div>
 
       <MemberFormModal
         isOpen={formOpen}

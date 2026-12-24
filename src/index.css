@@ -9,6 +9,7 @@
   --color-primary: #2163EB;
   --color-primary-hover: #174FC7;
   --color-primary-soft: #EAF1FF;
+  --color-primary-hover-soft: #DCE7FD;
   --color-primary-border: #C7D9FC;
 
   --color-sidebar: #101B31;
@@ -20,9 +21,52 @@
   --color-sidebar-label: #8190A7;
 
   --color-background: #F7F9FC;
+  --color-header: #FFFFFF;
   --color-subtle: #EEF1F5;
   --color-surface: #FFFFFF;
   --color-row-hover: #F5F8FC;
+  --color-toast-background: #17243C;
+  --color-toast-success-icon: #6EE7B7;
+  --color-toast-success-accent: #34D399;
+  --color-toast-error-icon: #FDA4AF;
+  --color-toast-error-accent: #FB7185;
+  --color-toast-warning-icon: #FCD34D;
+  --color-toast-warning-accent: #FBBF24;
+  --color-toast-info-icon: #7DD3FC;
+  --color-toast-info-accent: #38BDF8;
+
+  --color-chart-grid: #E7EBF1;
+  --color-chart-axis: #7B8495;
+  --color-chart-muted: #CBD5E1;
+  --color-chart-completed: #2163EB;
+
+  /* Auth showcase accents retain their current light-mode appearance. */
+  --color-hero-background: #0A1326;
+  --color-hero-overlay-start: rgba(7, 16, 33, 0.35);
+  --color-hero-overlay-end: rgba(7, 16, 33, 0.25);
+  --color-hero-top-rich-start: rgba(8, 16, 34, 0.65);
+  --color-hero-top-rich-mid: rgba(10, 20, 41, 0.2);
+  --color-hero-top-soft-start: rgba(8, 16, 34, 0.25);
+  --color-hero-bottom-rich-start: rgba(7, 16, 33, 0.85);
+  --color-hero-bottom-rich-mid: rgba(9, 18, 36, 0.48);
+  --color-hero-bottom-soft-start: rgba(7, 16, 33, 0.3);
+  --color-hero-accent: #2163EB;
+  --color-hero-accent-shadow: rgba(33, 99, 235, 0.25);
+  --color-hero-live: #60A5FA;
+  --color-hero-highlight: #93C5FD;
+  --color-hero-muted: #9AA8BC;
+  --color-hero-panel: rgba(16, 27, 49, 0.65);
+  --color-hero-panel-hover: rgba(23, 36, 60, 0.85);
+  --color-hero-border: rgba(255, 255, 255, 0.15);
+  --color-hero-line: rgba(226, 232, 240, 0.14);
+  --color-hero-detail: rgba(147, 197, 253, 0.18);
+  --color-hero-accent-soft: rgba(33, 99, 235, 0.25);
+  --color-hero-accent-border: rgba(59, 130, 246, 0.4);
+  --color-hero-feature-border: rgba(255, 255, 255, 0.12);
+  --color-hero-feature-hover-border: rgba(59, 130, 246, 0.45);
+  --color-hero-control-hover: rgba(27, 43, 71, 0.9);
+  --color-hero-divider: #1E2E4A;
+  --color-brand-transition-accent: rgba(33, 99, 235, 0.12);
 
   --color-text-primary: #172033;
   --color-text-secondary: #7B8495;
@@ -69,6 +113,7 @@
   --color-slate-border: #DCE2EA;
 
   --color-backdrop: rgba(16, 27, 49, 0.55);
+  --color-drawer-backdrop: rgba(16, 27, 49, 0.6);
   --color-scrollbar-thumb: #CBD5E1;
   --color-scrollbar-thumb-hover: #94A3B8;
 
@@ -81,69 +126,113 @@
 html.dark {
   color-scheme: dark;
 
-  --color-primary: #3B82F6;
-  --color-primary-hover: #2563EB;
-  --color-primary-soft: rgba(33, 99, 235, 0.18);
-  --color-primary-border: rgba(59, 130, 246, 0.35);
+  --color-primary: #00C9A7;
+  --color-primary-hover: #13A98B;
+  --color-primary-soft: rgba(0, 201, 167, 0.13);
+  --color-primary-hover-soft: rgba(0, 201, 167, 0.19);
+  --color-primary-border: rgba(0, 201, 167, 0.34);
 
-  --color-sidebar: #0B1324;
-  --color-sidebar-secondary: #131F38;
-  --color-sidebar-hover: #1A2947;
-  --color-sidebar-border: #1C2B46;
-  --color-sidebar-text: #D1D8E5;
-  --color-sidebar-icon: #9AA8BC;
-  --color-sidebar-label: #8190A7;
+  --color-sidebar: #061512;
+  --color-sidebar-secondary: #0A201C;
+  --color-sidebar-hover: #102923;
+  --color-sidebar-border: #23483C;
+  --color-sidebar-text: #F1F8F5;
+  --color-sidebar-icon: #A1B8AE;
+  --color-sidebar-label: #A1B8AE;
 
-  --color-background: #0D1526;
-  --color-subtle: #1A2438;
-  --color-surface: #131D31;
-  --color-row-hover: #18253E;
+  --color-background: #071A18;
+  --color-header: #0A201C;
+  --color-subtle: #15362D;
+  --color-surface: #102923;
+  --color-row-hover: #15362D;
+  --color-toast-background: #0A201C;
+  --color-toast-success-icon: #6EE7B7;
+  --color-toast-success-accent: #34D399;
+  --color-toast-error-icon: #FDA4AF;
+  --color-toast-error-accent: #FB7185;
+  --color-toast-warning-icon: #FCD34D;
+  --color-toast-warning-accent: #FBBF24;
+  --color-toast-info-icon: #7DD3FC;
+  --color-toast-info-accent: #38BDF8;
 
-  --color-text-primary: #F1F5F9;
-  --color-text-secondary: #94A3B8;
-  --color-border: #23324D;
-  --color-border-strong: #324466;
-  --color-divider: #1D2B42;
+  --color-chart-grid: #23483C;
+  --color-chart-axis: #A1B8AE;
+  --color-chart-muted: #31564A;
+  --color-chart-completed: #35D07F;
 
-  --color-input-bg: #0F192B;
-  --color-input-border: #2A3A57;
-  --color-input-placeholder: #64748B;
-  --color-input-label: #CBD5E1;
+  --color-hero-background: #061512;
+  --color-hero-overlay-start: rgba(2, 12, 10, 0.38);
+  --color-hero-overlay-end: rgba(2, 12, 10, 0.3);
+  --color-hero-top-rich-start: rgba(2, 16, 12, 0.7);
+  --color-hero-top-rich-mid: rgba(6, 21, 17, 0.3);
+  --color-hero-top-soft-start: rgba(2, 16, 12, 0.32);
+  --color-hero-bottom-rich-start: rgba(2, 12, 10, 0.88);
+  --color-hero-bottom-rich-mid: rgba(6, 21, 17, 0.54);
+  --color-hero-bottom-soft-start: rgba(2, 12, 10, 0.38);
+  --color-hero-accent: #00C9A7;
+  --color-hero-accent-shadow: rgba(0, 201, 167, 0.22);
+  --color-hero-live: #35D07F;
+  --color-hero-highlight: #55DCC3;
+  --color-hero-muted: #A1B8AE;
+  --color-hero-panel: rgba(10, 32, 28, 0.72);
+  --color-hero-panel-hover: rgba(21, 54, 45, 0.9);
+  --color-hero-border: rgba(161, 184, 174, 0.22);
+  --color-hero-line: rgba(161, 184, 174, 0.15);
+  --color-hero-detail: rgba(0, 201, 167, 0.2);
+  --color-hero-accent-soft: rgba(0, 201, 167, 0.25);
+  --color-hero-accent-border: rgba(0, 201, 167, 0.4);
+  --color-hero-feature-border: rgba(161, 184, 174, 0.2);
+  --color-hero-feature-hover-border: rgba(0, 201, 167, 0.45);
+  --color-hero-control-hover: rgba(21, 54, 45, 0.9);
+  --color-hero-divider: #23483C;
+  --color-brand-transition-accent: rgba(0, 201, 167, 0.14);
 
-  --color-success: #16A36A;
-  --color-success-hover: #128758;
-  --color-success-text: #4ADE9E;
-  --color-success-bg: rgba(22, 163, 106, 0.16);
-  --color-success-border: rgba(22, 163, 106, 0.35);
+  --color-text-primary: #F1F8F5;
+  --color-text-secondary: #A1B8AE;
+  --color-border: #23483C;
+  --color-border-strong: #356151;
+  --color-divider: #1B3B32;
+
+  --color-input-bg: #0B211B;
+  --color-input-border: #23483C;
+  --color-input-placeholder: #A1B8AE;
+  --color-input-label: #D2E4DC;
+
+  --color-success: #35D07F;
+  --color-success-hover: #13A98B;
+  --color-success-text: #70E6A2;
+  --color-success-bg: rgba(53, 208, 127, 0.13);
+  --color-success-border: rgba(53, 208, 127, 0.34);
 
   --color-warning: #E9A126;
-  --color-warning-text: #F5B94C;
-  --color-warning-bg: rgba(233, 161, 38, 0.16);
-  --color-warning-border: rgba(233, 161, 38, 0.35);
+  --color-warning-text: #F3C36F;
+  --color-warning-bg: rgba(233, 161, 38, 0.14);
+  --color-warning-border: rgba(233, 161, 38, 0.34);
 
   --color-danger: #E34D59;
   --color-danger-hover: #C93A46;
   --color-danger-text: #F8717C;
-  --color-danger-bg: rgba(227, 77, 89, 0.16);
-  --color-danger-border: rgba(227, 77, 89, 0.35);
+  --color-danger-bg: rgba(227, 77, 89, 0.14);
+  --color-danger-border: rgba(227, 77, 89, 0.34);
 
-  --color-info: #3184D8;
-  --color-info-text: #60A5FA;
-  --color-info-bg: rgba(49, 132, 216, 0.16);
-  --color-info-border: rgba(49, 132, 216, 0.35);
+  --color-info: #00C9A7;
+  --color-info-text: #55DCC3;
+  --color-info-bg: rgba(0, 201, 167, 0.12);
+  --color-info-border: rgba(0, 201, 167, 0.3);
 
   --color-purple: #8956E8;
   --color-purple-text: #B08BF5;
   --color-purple-bg: rgba(137, 86, 232, 0.18);
   --color-purple-border: rgba(137, 86, 232, 0.35);
 
-  --color-slate: #94A3B8;
-  --color-slate-bg: rgba(100, 116, 139, 0.22);
-  --color-slate-border: rgba(148, 163, 184, 0.28);
+  --color-slate: #A1B8AE;
+  --color-slate-bg: rgba(161, 184, 174, 0.12);
+  --color-slate-border: rgba(161, 184, 174, 0.24);
 
-  --color-backdrop: rgba(6, 11, 22, 0.72);
-  --color-scrollbar-thumb: #324466;
-  --color-scrollbar-thumb-hover: #475D87;
+  --color-backdrop: rgba(2, 12, 10, 0.74);
+  --color-drawer-backdrop: rgba(2, 12, 10, 0.76);
+  --color-scrollbar-thumb: #31564A;
+  --color-scrollbar-thumb-hover: #477565;
 }
 
 @theme inline {
@@ -156,6 +245,7 @@ html.dark {
   --color-sidebar-label: var(--color-sidebar-label);
 
   --color-canvas: var(--color-background);
+  --color-header: var(--color-header);
   --color-subtle: var(--color-subtle);
   --color-card: var(--color-surface);
   --color-row-hover: var(--color-row-hover);
@@ -163,7 +253,17 @@ html.dark {
   --color-accent: var(--color-primary);
   --color-accent-hover: var(--color-primary-hover);
   --color-accent-soft: var(--color-primary-soft);
+  --color-accent-hover-soft: var(--color-primary-hover-soft);
   --color-accent-border: var(--color-primary-border);
+  --color-toast: var(--color-toast-background);
+  --color-toast-success-icon: var(--color-toast-success-icon);
+  --color-toast-success-accent: var(--color-toast-success-accent);
+  --color-toast-error-icon: var(--color-toast-error-icon);
+  --color-toast-error-accent: var(--color-toast-error-accent);
+  --color-toast-warning-icon: var(--color-toast-warning-icon);
+  --color-toast-warning-accent: var(--color-toast-warning-accent);
+  --color-toast-info-icon: var(--color-toast-info-icon);
+  --color-toast-info-accent: var(--color-toast-info-accent);
 
   --color-ink: var(--color-text-primary);
   --color-muted: var(--color-text-secondary);
@@ -297,6 +397,79 @@ dialog::backdrop {
   backdrop-filter: blur(2px);
   overflow: hidden;
   overscroll-behavior: contain;
+}
+
+@keyframes nua-toast-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(1.25rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.nua-toast-enter {
+  animation: nua-toast-slide-in 800ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nua-toast-enter {
+    animation: none;
+  }
+}
+
+.nua-hero-backdrop {
+  background-image: linear-gradient(135deg, var(--color-hero-overlay-start), transparent 58%, var(--color-hero-overlay-end));
+}
+
+.nua-hero-top-rich {
+  background-image: linear-gradient(to bottom, var(--color-hero-top-rich-start), var(--color-hero-top-rich-mid), transparent);
+}
+
+.nua-hero-top-soft {
+  background-image: linear-gradient(to bottom, var(--color-hero-top-soft-start), transparent);
+}
+
+.nua-hero-bottom-rich {
+  background-image: linear-gradient(to top, var(--color-hero-bottom-rich-start), var(--color-hero-bottom-rich-mid), transparent);
+}
+
+.nua-hero-bottom-soft {
+  background-image: linear-gradient(to top, var(--color-hero-bottom-soft-start), transparent);
+}
+
+.nua-hero-brand-icon {
+  background-color: var(--color-hero-accent);
+  box-shadow: 0 10px 24px var(--color-hero-accent-shadow);
+}
+
+.nua-hero-panel {
+  background-color: var(--color-hero-panel);
+  border-color: var(--color-hero-border);
+}
+
+.nua-hero-panel:hover {
+  background-color: var(--color-hero-panel-hover);
+}
+
+.nua-hero-control:hover {
+  background-color: var(--color-hero-control-hover);
+}
+
+.nua-hero-feature-card {
+  border-color: var(--color-hero-feature-border);
+}
+
+.nua-hero-feature-card:hover {
+  border-color: var(--color-hero-feature-hover-border);
+}
+
+.nua-hero-accent-soft {
+  background-color: var(--color-hero-accent-soft);
+  border-color: var(--color-hero-accent-border);
+  color: var(--color-hero-highlight);
 }
 
 /* Enterprise App Shell Architecture */

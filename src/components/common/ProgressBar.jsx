@@ -46,9 +46,9 @@ export function ProgressRing({ value = 0, size = 44, strokeWidth = 3.5, classNam
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference - (percent / 100) * circumference;
 
-  let strokeColor = '#2163EB';
-  if (percent >= 100) strokeColor = '#16A36A';
-  else if (percent < 30) strokeColor = '#E9A126';
+  let strokeColor = 'var(--color-primary)';
+  if (percent >= 100) strokeColor = 'var(--color-success)';
+  else if (percent < 30) strokeColor = 'var(--color-warning)';
 
   return (
     <div

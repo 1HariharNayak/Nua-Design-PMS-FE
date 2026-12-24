@@ -22,8 +22,10 @@ const VARIANT_CLASSES = {
     'bg-danger hover:bg-danger-hover text-white shadow-xs border border-transparent active:scale-[0.98]',
   success:
     'bg-success hover:bg-success-hover text-white shadow-xs border border-transparent active:scale-[0.98]',
+  warning:
+    'bg-warning-soft hover:brightness-95 text-warning-text border border-warning-border shadow-xs active:scale-[0.98]',
   subtle:
-    'bg-accent-soft hover:bg-[#DCE7FD] dark:hover:bg-accent/25 text-accent border border-accent-border',
+    'bg-accent-soft hover:bg-accent-hover-soft text-accent border border-accent-border',
 };
 
 export function Button({

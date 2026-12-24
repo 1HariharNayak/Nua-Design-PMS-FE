@@ -122,7 +122,8 @@ export function AuthProvider({ children }) {
       clearDevPreviewUser();
       accessTokenRef.current = token;
       setAccessToken(token);
-      setCurrentUser(user);
+      const loginCelebration = res?.data?.loginCelebration;
+      setCurrentUser(loginCelebration ? { ...user, loginCelebration } : user);
       await syncServerPermissions();
       return { success: true, user };
     } catch (error) {
@@ -225,7 +226,10 @@ export function AuthProvider({ children }) {
         isAdminOnly,
         isAdmin,
         isEmployee,
-        canManageUsers: hasPermission(PERMISSIONS.USERS_CREATE_EMPLOYEE),
+        canManageUsers: hasAnyPermission(
+          PERMISSIONS.USERS_CREATE_EMPLOYEE,
+          PERMISSIONS.USERS_UPDATE_EMPLOYEE
+        ),
         canCreateProject: hasPermission(PERMISSIONS.PROJECTS_CREATE),
         canEditProject: hasAnyPermission(
           PERMISSIONS.PROJECTS_UPDATE_ANY,

@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
-  Building2,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -10,7 +9,6 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { NAV_GROUPS } from '../../constants/navigation';
-import { APP_CONFIG } from '../../constants/theme';
 import { ROLES } from '../../constants/domain';
 import { useAuth } from '../../context/AuthContext';
 import { RoleBadge } from '../common/Badge';
@@ -44,21 +42,33 @@ export function Sidebar({
       }`}
     >
       {/* Brand Header */}
-      <div className="h-14 flex items-center justify-between px-3.5 border-b border-sidebar-border shrink-0">
-        <div className="flex items-center gap-2.5 overflow-hidden">
-          <div className="w-8 h-8 rounded-lg bg-accent text-white flex items-center justify-center shrink-0 shadow-xs">
-            <Building2 className="w-4.5 h-4.5" aria-hidden="true" />
+      <div
+        className={`h-14 flex items-center border-b border-sidebar-border shrink-0 ${
+          collapsed && !isMobile
+            ? 'flex-col justify-center gap-0.5 px-1'
+            : 'justify-between gap-[3px] px-3.5'
+        }`}
+      >
+        <div
+          className={`${
+            collapsed && !isMobile ? 'flex-none' : 'flex min-w-0 flex-1 items-center'
+          }`}
+        >
+          <div
+            className={`rounded-md bg-white ${
+              collapsed && !isMobile
+                ? 'w-12 px-1 py-[1px]'
+                : 'w-full max-w-[190px] py-0.5'
+            }`}
+          >
+            <img
+              src="/assets/nua-design-studio-logo.png"
+              alt="NUA Design Studio — Neo Urban Architects"
+              className="block h-auto w-full object-contain"
+              width="640"
+              height="170"
+            />
           </div>
-          {(!collapsed || isMobile) && (
-            <div className="flex flex-col min-w-0">
-              <span className="font-heading font-bold tracking-tight text-sm text-white leading-none">
-                {APP_CONFIG.name}
-              </span>
-              <span className="text-[10px] tracking-wider text-sidebar-icon font-medium uppercase mt-0.5 truncate">
-                {APP_CONFIG.subtitle}
-              </span>
-            </div>
-          )}
         </div>
 
         {!isMobile && (
@@ -118,7 +128,7 @@ export function Sidebar({
                         ? 'bg-accent text-white font-semibold shadow-xs'
                         : 'text-sidebar-text hover:text-white hover:bg-sidebar-hover'
                     } ${collapsed && !isMobile ? 'justify-center p-2.5' : ''}`}
-                    title={collapsed && !isMobile ? item.label : undefined}
+                    title={collapsed && !isMobile ? item.labelByRole?.[userRole] || item.label : undefined}
                   >
                     <Icon
                       className={`w-4 h-4 shrink-0 transition-colors ${
@@ -127,7 +137,7 @@ export function Sidebar({
                       aria-hidden="true"
                     />
                     {(!collapsed || isMobile) && (
-                      <span className="flex-1 truncate">{item.label}</span>
+                      <span className="flex-1 truncate">{item.labelByRole?.[userRole] || item.label}</span>
                     )}
                     {badgeCount !== null && (
                       <span

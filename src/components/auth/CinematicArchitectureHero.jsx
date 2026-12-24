@@ -106,7 +106,7 @@ function CinematicArchitectureHeroBase() {
     LOGIN_UI_CONFIG.showHeroFeatureCards;
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-[#0A1326] text-white select-none flex flex-col justify-between p-6 sm:p-8 lg:p-10 xl:p-12">
+    <div className="relative h-full w-full overflow-hidden bg-[var(--color-hero-background)] text-white select-none flex flex-col justify-between p-6 sm:p-8 lg:p-10 xl:p-12">
       {/* Layer 1: Full-Bleed Construction Animation Video with Static Fallback */}
       {shouldRenderVideo ? (
         <video
@@ -140,21 +140,25 @@ function CinematicArchitectureHeroBase() {
         />
       )}
 
-      {/* Layer 2: Subtle Edge Scrims for Readability Without Dulling the Video */}
+      {/* Layer 2: Restrained navy overlays keep the restored hero copy readable. */}
+      <div
+        aria-hidden="true"
+        className="nua-hero-backdrop absolute inset-0 pointer-events-none"
+      />
       <div
         aria-hidden="true"
         className={`absolute inset-x-0 top-0 pointer-events-none transition-opacity duration-300 ${
           hasOverlayText
-            ? 'h-32 bg-gradient-to-b from-[#081022]/70 via-[#0A1429]/28 to-transparent'
-            : 'h-24 bg-gradient-to-b from-[#081022]/25 to-transparent'
+            ? 'h-36 nua-hero-top-rich'
+            : 'h-24 nua-hero-top-soft'
         }`}
       />
       <div
         aria-hidden="true"
         className={`absolute inset-x-0 bottom-0 pointer-events-none transition-opacity duration-300 ${
           hasOverlayText
-            ? 'h-[62%] lg:h-[54%] bg-gradient-to-t from-[#071021]/92 via-[#091224]/70 to-transparent'
-            : 'h-28 bg-gradient-to-t from-[#071021]/30 to-transparent'
+            ? 'h-[68%] lg:h-[60%] nua-hero-bottom-rich'
+            : 'h-28 nua-hero-bottom-soft'
         }`}
       />
 
@@ -174,7 +178,7 @@ function CinematicArchitectureHeroBase() {
             y1="96"
             x2="752"
             y2="96"
-            stroke="rgba(226, 232, 240, 0.14)"
+            stroke="var(--color-hero-line)"
             strokeWidth="1"
             strokeDasharray="6 6"
           />
@@ -183,27 +187,27 @@ function CinematicArchitectureHeroBase() {
             y1="56"
             x2="52"
             y2="844"
-            stroke="rgba(226, 232, 240, 0.14)"
+            stroke="var(--color-hero-line)"
             strokeWidth="1"
           />
           <circle
             cx="688"
             cy="148"
             r="62"
-            stroke="rgba(147, 197, 253, 0.18)"
+            stroke="var(--color-hero-detail)"
             strokeWidth="1"
           />
           <circle
             cx="688"
             cy="148"
             r="96"
-            stroke="rgba(226, 232, 240, 0.1)"
+            stroke="var(--color-hero-line)"
             strokeWidth="1"
             strokeDasharray="4 6"
           />
           <path
             d="M 44 180 L 60 180 M 46 260 L 58 260 M 44 340 L 60 340 M 46 420 L 58 420 M 44 500 L 60 500"
-            stroke="rgba(226, 232, 240, 0.18)"
+            stroke="var(--color-hero-line)"
             strokeWidth="1"
           />
         </svg>
@@ -216,14 +220,14 @@ function CinematicArchitectureHeroBase() {
         <div className="relative z-10 flex items-center justify-between gap-4">
           {LOGIN_UI_CONFIG.showHeroBrandHeader ? (
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#2163EB] text-white flex items-center justify-center shadow-lg shadow-[#2163EB]/25 ring-1 ring-white/20">
+              <div className="nua-hero-brand-icon w-10 h-10 rounded-xl text-white flex items-center justify-center shadow-lg ring-1 ring-white/20">
                 <Building2 className="w-5 h-5" aria-hidden="true" />
               </div>
               <div>
                 <div className="font-heading text-base font-extrabold tracking-tight text-white leading-none">
                   NUA-PM
                 </div>
-                <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#9AA8BC] mt-1">
+                <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-[var(--color-hero-muted)] mt-1">
                   Architectural PMS
                 </div>
               </div>
@@ -235,11 +239,11 @@ function CinematicArchitectureHeroBase() {
           {(LOGIN_UI_CONFIG.showHeroTelemetry || LOGIN_UI_CONFIG.showAnimationControls) && (
             <div className="hidden sm:flex items-center gap-2.5">
               {LOGIN_UI_CONFIG.showHeroTelemetry && (
-                <div className="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#101B31]/65 border border-white/15 backdrop-blur-md text-[10px] font-mono text-[#D1D8E5]">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#60A5FA]" aria-hidden="true" />
+                <div className="nua-hero-panel hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-full border backdrop-blur-md text-[10px] font-mono text-[#D1D8E5]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-hero-live)]" aria-hidden="true" />
                   <span>NUA // SITE-LIVE</span>
                   <span className="text-white/30">•</span>
-                  <span className="text-[#9AA8BC]">ACTIVE BUILD</span>
+                  <span className="text-[var(--color-hero-muted)]">ACTIVE BUILD</span>
                 </div>
               )}
 
@@ -247,7 +251,7 @@ function CinematicArchitectureHeroBase() {
                 <button
                   type="button"
                   onClick={() => setIsPaused((prev) => !prev)}
-                  className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#101B31]/70 hover:bg-[#1B2B47]/90 border border-white/15 text-[11px] font-medium text-[#D1D8E5] hover:text-white backdrop-blur-md transition-colors cursor-pointer"
+                  className="nua-hero-panel nua-hero-control hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-[11px] font-medium text-[#D1D8E5] hover:text-white backdrop-blur-md transition-colors cursor-pointer"
                 >
                   {isPaused ? (
                     <>
@@ -282,7 +286,7 @@ function CinematicArchitectureHeroBase() {
                   Building Ideas.
                 </motion.span>
                 <motion.span
-                  className="block text-[#93C5FD]"
+                  className="block text-[var(--color-hero-highlight)]"
                   initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.75, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
@@ -315,13 +319,13 @@ function CinematicArchitectureHeroBase() {
                 return (
                   <div
                     key={item.title}
-                    className="group rounded-xl bg-[#101B31]/65 hover:bg-[#17243C]/85 border border-white/12 hover:border-[#3B82F6]/45 p-3 backdrop-blur-md transition-colors duration-200"
+                    className="nua-hero-panel nua-hero-feature-card group rounded-xl border p-3 backdrop-blur-md transition-colors duration-200"
                   >
-                    <div className="w-7 h-7 rounded-lg bg-[#2163EB]/25 border border-[#3B82F6]/40 text-[#93C5FD] flex items-center justify-center mb-2 transition-transform duration-300 group-hover:-translate-y-0.5">
+                    <div className="nua-hero-accent-soft w-7 h-7 rounded-lg border flex items-center justify-center mb-2 transition-transform duration-300 group-hover:-translate-y-0.5">
                       <Icon className="w-3.5 h-3.5" aria-hidden="true" />
                     </div>
                     <div className="text-xs font-semibold text-white">{item.title}</div>
-                    <div className="text-[11px] text-[#9AA8BC] mt-0.5 leading-snug">
+                    <div className="text-[11px] text-[var(--color-hero-muted)] mt-0.5 leading-snug">
                       {item.desc}
                     </div>
                   </div>

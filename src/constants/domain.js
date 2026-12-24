@@ -48,11 +48,14 @@ export const PROJECT_TYPES = Object.freeze([
 ]);
 
 export const PROJECT_STATUSES = Object.freeze([
-  'Planning',
+  'Draft',
+  'Pending Approval',
+  'Approved',
   'Active',
-  'On Hold',
   'Completed',
+  'On Hold',
   'Cancelled',
+  'Rejected',
 ]);
 
 export const TASK_PRIORITIES = Object.freeze([
@@ -63,9 +66,20 @@ export const TASK_PRIORITIES = Object.freeze([
 ]);
 
 export const TASK_STATUSES = Object.freeze([
+  'Initiated',
+  'In Progress',
+  'Completed',
+  'Reassignment Requested',
   'Pending',
   'In Progress',
   'Under Review',
+  'Completed',
+  'On Hold',
+]);
+
+export const MILESTONE_STATUSES = Object.freeze([
+  'Planned',
+  'In Progress',
   'Completed',
   'On Hold',
 ]);

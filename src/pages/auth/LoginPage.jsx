@@ -1,12 +1,10 @@
 import { useEffect, useState } from 'react';
 import { MotionConfig, motion } from 'framer-motion';
-import { Building2 } from 'lucide-react';
 import { AuthLayout } from './AuthLayout';
 import { AuthTransition } from '../../components/auth/AuthTransition';
 import { SignInForm } from '../../components/auth/SignInForm';
 import { ForgotPasswordForm } from '../../components/auth/ForgotPasswordForm';
 import { PasswordResetSuccess } from '../../components/auth/PasswordResetSuccess';
-import { APP_CONFIG } from '../../constants/theme';
 
 export const AUTH_VIEW = Object.freeze({
   SIGN_IN: 'sign-in',
@@ -67,24 +65,22 @@ export function LoginPage() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <AuthLayout variant="split">
+      <AuthLayout variant="split" footerNote="NUA Designs Project Management Platform">
         <motion.div
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.78, ease: [0.22, 1, 0.36, 1] }}
         >
-          {/* Stationary Brand Lockup preserved across all in-place auth states */}
-          <div className="flex items-center gap-3 pb-5 mb-5 border-b border-divider">
-            <div className="w-10 h-10 rounded-xl bg-accent text-white flex items-center justify-center shadow-xs shrink-0">
-              <Building2 className="w-5 h-5" aria-hidden="true" />
-            </div>
-            <div>
-              <div className="font-heading text-lg font-extrabold text-ink tracking-tight leading-none">
-                {APP_CONFIG.name}
-              </div>
-              <div className="text-[11px] text-muted font-medium mt-0.5">
-                {APP_CONFIG.subtitle}
-              </div>
+          {/* Official studio identity. */}
+          <div className="flex flex-col items-center pb-5 mb-6 border-b border-divider">
+            <div className="w-full max-w-[300px] rounded-md bg-white px-3 py-2">
+              <img
+                src="/assets/nua-design-studio-logo.png"
+                alt="NUA Design Studio — Neo Urban Architects"
+                className="block h-auto w-full object-contain"
+                width="640"
+                height="170"
+              />
             </div>
           </div>
 

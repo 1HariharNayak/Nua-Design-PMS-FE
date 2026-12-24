@@ -9,6 +9,6 @@ export const LOGIN_UI_CONFIG = Object.freeze({
   showHeroBrandHeader: false,
   showHeroTelemetry: false,
   showSceneIndicators: false,
-  showHeroText: false,
-  showHeroFeatureCards: false,
+  showHeroText: true,
+  showHeroFeatureCards: true,
 });

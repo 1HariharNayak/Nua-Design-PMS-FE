@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Menu,
@@ -20,14 +20,56 @@ import { ChangePasswordModal } from '../auth/ChangePasswordModal';
 import { ROLES } from '../../constants/domain';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
+import { notificationService } from '../../services/notificationService';
+import { PersonAvatar } from '../common/PersonAvatar';
 
-export function Topbar({ onToggleMobileSidebar, onOpenSearch, notifications = [] }) {
+export function Topbar({ onToggleMobileSidebar, onOpenSearch }) {
   const { currentUser, isDevPreviewSession, switchPreviewRole, logout, isSuperAdmin } = useAuth();
   const { isDark, toggleTheme } = useTheme();
   const [passwordModalOpen, setPasswordModalOpen] = useState(false);
+  const [notifications, setNotifications] = useState([]);
+  const [unreadCount, setUnreadCount] = useState(0);
   const navigate = useNavigate();
 
-  const unreadNotifications = notifications.filter((n) => !n.read);
+  const loadNotifications = useCallback(async () => {
+    if (isDevPreviewSession) return;
+    try {
+      const response = await notificationService.list();
+      setNotifications(response?.data?.notifications || []);
+      setUnreadCount(response?.data?.unreadCount || 0);
+    } catch {
+      // Notifications are non-blocking chrome and must not interrupt page work.
+    }
+  }, [isDevPreviewSession]);
+
+  useEffect(() => {
+    loadNotifications();
+    const timer = window.setInterval(loadNotifications, 60000);
+    return () => window.clearInterval(timer);
+  }, [loadNotifications]);
+
+  const markReadAndNavigate = async (notification) => {
+    if (!notification.readAt) {
+      try {
+        await notificationService.markRead(notification.id);
+        setNotifications((items) => items.map((item) => item.id === notification.id ? { ...item, readAt: new Date().toISOString() } : item));
+        setUnreadCount((count) => Math.max(0, count - 1));
+      } catch {
+        // Keep the notification visible if marking it read fails.
+      }
+    }
+    navigate(notification.link || '/notifications');
+  };
+
+  const markAllRead = async () => {
+    try {
+      await notificationService.markAllRead();
+      setNotifications((items) => items.map((item) => ({ ...item, readAt: item.readAt || new Date().toISOString() })));
+      setUnreadCount(0);
+    } catch {
+      // The notifications page can retry the update if the request fails.
+    }
+  };
   const initials = (currentUser?.name || 'NU')
     .split(/\s+/)
     .map((part) => part.charAt(0))
@@ -36,7 +78,7 @@ export function Topbar({ onToggleMobileSidebar, onOpenSearch, notifications = []
     .toUpperCase();
 
   return (
-    <header className="h-14 bg-card border-b border-hairline px-3.5 sm:px-5 flex items-center justify-between z-20 shrink-0 select-none">
+    <header className="h-14 bg-header border-b border-hairline px-3.5 sm:px-5 flex items-center justify-between z-20 shrink-0 select-none">
       {/* Left: Mobile drawer trigger & Breadcrumbs */}
       <div className="flex items-center gap-3 min-w-0">
         <button
@@ -124,7 +166,7 @@ export function Topbar({ onToggleMobileSidebar, onOpenSearch, notifications = []
               className="relative p-2 rounded-lg text-muted hover:text-ink hover:bg-subtle border border-transparent hover:border-hairline transition-colors cursor-pointer"
             >
               <Bell className="w-4 h-4" aria-hidden="true" />
-              {unreadNotifications.length > 0 && (
+              {unreadCount > 0 && (
                 <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-danger ring-2 ring-card" />
               )}
             </button>
@@ -137,13 +179,13 @@ export function Topbar({ onToggleMobileSidebar, onOpenSearch, notifications = []
                   <span className="text-xs font-bold uppercase tracking-wider text-ink">
                     Notifications
                   </span>
-                  {unreadNotifications.length > 0 && (
+                  {unreadCount > 0 && (
                     <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-accent text-white font-mono">
-                      {unreadNotifications.length}
+                      {unreadCount}
                     </span>
                   )}
                 </div>
-                <span className="text-[10px] font-mono text-muted">Socket.IO (Phase 9)</span>
+                {unreadCount > 0 && <button type="button" onClick={markAllRead} className="text-[10px] font-semibold text-accent hover:underline">Mark all read</button>}
               </div>
 
               <div className="max-h-72 overflow-y-auto divide-y divide-divider">
@@ -153,16 +195,15 @@ export function Topbar({ onToggleMobileSidebar, onOpenSearch, notifications = []
                       <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
                     </div>
                     <p className="text-xs font-semibold text-ink">All caught up</p>
-                    <p className="text-[11px] text-muted">
-                      Real-time assignment and deadline alerts will stream here in Phase 9.
-                    </p>
+                    <p className="text-[11px] text-muted">New organization updates will appear here.</p>
                   </div>
                 ) : (
                   notifications.slice(0, 5).map((n) => (
-                    <div key={n.id} className="p-3 text-left hover:bg-canvas/70 transition-colors">
-                      <div className="text-xs font-semibold text-ink truncate">{n.title}</div>
-                      <p className="text-xs text-muted mt-1 line-clamp-2">{n.message}</p>
-                    </div>
+                    <button key={n.id} type="button" onClick={() => markReadAndNavigate(n)} className={`flex w-full items-start gap-2.5 p-3 text-left transition-colors hover:bg-canvas/70 ${n.readAt ? '' : 'bg-accent/5'}`}>
+                      <PersonAvatar person={{ fullName: n.metadata?.employeeName, profileImage: n.metadata?.profileImage }} size="sm" />
+                      <span className="min-w-0 flex-1"><span className="block truncate text-xs font-semibold text-ink">{n.title}</span><span className="mt-1 block line-clamp-2 text-xs text-muted">{n.message}</span></span>
+                      {!n.readAt && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-accent" aria-label="Unread" />}
+                    </button>
                   ))
                 )}
               </div>
@@ -186,7 +227,7 @@ export function Topbar({ onToggleMobileSidebar, onOpenSearch, notifications = []
         <div className="h-5 w-px bg-hairline hidden sm:block mx-0.5" aria-hidden="true" />
 
         {/* User Profile Dropdown */}
-        <Dropdown
+          <Dropdown
           widthClass="w-60"
           trigger={({ open, toggle }) => (
             <button

@@ -2,9 +2,11 @@ import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ChevronRight, Home } from 'lucide-react';
 import { ROUTE_LABELS } from '../../constants/navigation';
+import { useAuth } from '../../context/AuthContext';
 
 export function Breadcrumbs() {
   const location = useLocation();
+  const { isAdmin } = useAuth();
   const pathnames = location.pathname.split('/').filter(Boolean);
 
   if (pathnames.length === 0) {
@@ -19,6 +21,7 @@ export function Breadcrumbs() {
   }
 
   const getLabel = (segment, index) => {
+    if (segment === 'tasks' && isAdmin) return 'All Tasks';
     if (ROUTE_LABELS[segment]) return ROUTE_LABELS[segment];
     if (index > 0 && pathnames[index - 1] === 'projects') {
       return `Project ${decodeURIComponent(segment)}`;

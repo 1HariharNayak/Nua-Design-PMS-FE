@@ -12,6 +12,8 @@ export const Input = forwardRef(function Input(
     hint,
     error,
     required = false,
+    type,
+    onClick,
     leftIcon: LeftIcon,
     rightAdornment,
     className = '',
@@ -63,7 +65,18 @@ export const Input = forwardRef(function Input(
         <input
           ref={ref}
           id={fieldId}
+          type={type}
           required={required}
+          onClick={(event) => {
+            onClick?.(event);
+            if (type === 'date' && !event.defaultPrevented) {
+              try {
+                event.currentTarget.showPicker?.();
+              } catch {
+                // The browser may already have opened its native date picker.
+              }
+            }
+          }}
           aria-invalid={error ? 'true' : undefined}
           aria-describedby={describedBy}
           className={`${baseFieldStyles} ${LeftIcon ? 'pl-9' : 'px-3'} ${
@@ -72,7 +85,7 @@ export const Input = forwardRef(function Input(
             error
               ? 'border-danger focus:border-danger focus:ring-2 focus:ring-danger/20'
               : 'border-input-border focus:border-accent focus:ring-2 focus:ring-accent/15'
-          } ${className}`}
+          } ${type === 'date' ? 'cursor-pointer' : ''} ${className}`}
           {...props}
         />
 
