@@ -26,6 +26,8 @@ import { Reports } from '../pages/Reports';
 import { ActivityLogs } from '../pages/ActivityLogs';
 import { Notifications } from '../pages/Notifications';
 import { Settings } from '../pages/Settings';
+import { Vendors } from '../pages/Vendors';
+import { VendorDetails } from '../pages/VendorDetails';
 
 const PAGE_TITLES = {
   '/login': 'Sign In',
@@ -42,6 +44,7 @@ const PAGE_TITLES = {
   '/activity': 'Activity Logs',
   '/notifications': 'Notifications',
   '/settings': 'Settings',
+  '/vendors': 'Vendor Directory',
 };
 
 function RouteTitleUpdater() {
@@ -53,6 +56,8 @@ function RouteTitleUpdater() {
       ? 'Project Workspace'
       : pathname.startsWith('/tasks/')
       ? 'Task Workspace'
+      : pathname.startsWith('/vendors/')
+      ? 'Vendor Details'
       : pathname.startsWith('/reset-password')
       ? 'Reset Password'
       : pathname === '/tasks' && isAdmin
@@ -163,6 +168,30 @@ export function AppRoutes() {
           <Route path="calendar" element={<Calendar />} />
           <Route path="milestones" element={<Milestones />} />
           <Route path="team" element={<Team />} />
+          <Route
+            path="vendors"
+            element={
+              <RoleGuard
+                allowedRoles={[ROLES.SUPER_ADMIN, ROLES.ADMIN]}
+                requiredPermission={PERMISSIONS.VENDORS_READ}
+                resourceName="Vendor Directory"
+              >
+                <Vendors />
+              </RoleGuard>
+            }
+          />
+          <Route
+            path="vendors/:id"
+            element={
+              <RoleGuard
+                allowedRoles={[ROLES.SUPER_ADMIN, ROLES.ADMIN]}
+                requiredPermission={PERMISSIONS.VENDORS_READ}
+                resourceName="Vendor Directory"
+              >
+                <VendorDetails />
+              </RoleGuard>
+            }
+          />
           <Route
             path="reports"
             element={

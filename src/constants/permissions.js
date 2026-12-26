@@ -10,6 +10,9 @@ export const PERMISSIONS = Object.freeze({
   USERS_UPDATE_ANY: 'users:update_any',
   USERS_MANAGE_STATUS: 'users:manage_status',
 
+  VENDORS_READ: 'vendors:read',
+  VENDORS_MANAGE: 'vendors:manage',
+
   PROJECTS_CREATE: 'projects:create',
   PROJECTS_READ_ALL: 'projects:read_all',
   PROJECTS_READ_ASSIGNED: 'projects:read_assigned',
@@ -56,6 +59,8 @@ export const ROLE_PERMISSIONS = Object.freeze({
     PERMISSIONS.USERS_LIST,
     PERMISSIONS.USERS_READ_DIRECTORY,
     PERMISSIONS.USERS_READ_ANY,
+    PERMISSIONS.VENDORS_READ,
+    PERMISSIONS.VENDORS_MANAGE,
     PERMISSIONS.PROJECTS_READ_ASSIGNED,
     PERMISSIONS.PROJECTS_CREATE,
     PERMISSIONS.PROJECTS_UPDATE_ASSIGNED,
@@ -90,6 +95,16 @@ export const ROLE_PERMISSIONS = Object.freeze({
 });
 
 export const PERMISSION_CATALOG = Object.freeze([
+  {
+    category: 'Vendor Directory',
+    key: PERMISSIONS.VENDORS_READ,
+    label: 'View the Vendor Directory',
+  },
+  {
+    category: 'Vendor Directory',
+    key: PERMISSIONS.VENDORS_MANAGE,
+    label: 'Manage Vendor Records',
+  },
   {
     category: 'User Governance',
     key: PERMISSIONS.USERS_CREATE_ADMIN,

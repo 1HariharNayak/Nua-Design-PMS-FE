@@ -7,6 +7,7 @@ import {
   Users,
   Activity,
   Settings,
+  Store,
 } from 'lucide-react';
 import { ROLES } from './domain';
 import { PERMISSIONS } from './permissions';
@@ -27,6 +28,8 @@ export const ROUTES = Object.freeze({
   ACTIVITY: '/activity',
   NOTIFICATIONS: '/notifications',
   SETTINGS: '/settings',
+  VENDORS: '/vendors',
+  VENDOR_DETAILS: '/vendors/:id',
 });
 
 export const NAV_GROUPS = [
@@ -83,6 +86,13 @@ export const NAV_GROUPS = [
         icon: Activity,
         roles: [ROLES.SUPER_ADMIN, ROLES.ADMIN, ROLES.EMPLOYEE],
       },
+      {
+        to: ROUTES.VENDORS,
+        label: 'Vendor Directory',
+        icon: Store,
+        roles: [ROLES.SUPER_ADMIN, ROLES.ADMIN],
+        permission: PERMISSIONS.VENDORS_READ,
+      },
     ],
   },
   {
@@ -108,6 +118,7 @@ export const ROUTE_LABELS = Object.freeze({
   team: 'Team Members',
   reports: 'Task Reports & Analytics',
   activity: 'Site Activity Logs',
+  vendors: 'Vendor Directory',
   notifications: 'Notifications',
   settings: 'Organization Settings',
 });

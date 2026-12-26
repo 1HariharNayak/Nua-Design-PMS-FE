@@ -7,6 +7,7 @@ import { Select } from '../common/Select';
 import { Button } from '../common/Button';
 import { TASK_PRIORITIES } from '../../constants/domain';
 import { taskService } from '../../services/taskService';
+import { milestoneService } from '../../services/milestoneService';
 import { userService } from '../../services/userService';
 import { useToast } from '../../context/ToastContext';
 import { applyApiFieldErrors, focusFirstFormError, getSafeFormErrorMessage } from '../../utils/formErrors';
@@ -35,6 +36,8 @@ export function TaskFormModal({
   const [isSaving, setIsSaving] = useState(false);
   const [employeeDirectory, setEmployeeDirectory] = useState([]);
   const [directoryLoading, setDirectoryLoading] = useState(false);
+  const [milestones, setMilestones] = useState([]);
+  const [milestonesLoading, setMilestonesLoading] = useState(false);
   const [assignmentRemark, setAssignmentRemark] = useState('');
   const isEditing = Boolean(task);
   const schema = useMemo(() => createTaskFormSchema(() => eligibleEmployeeIdsRef.current), []);
@@ -82,9 +85,25 @@ export function TaskFormModal({
       assignedTo: (task?.assignedTo || []).map(idOf),
       priority: task?.priority || 'Medium',
       dueDate: task?.dueDate ? String(task.dueDate).slice(0, 10) : '',
+      milestoneId: idOf(task?.milestone),
     });
     setAssignmentRemark('');
   }, [isOpen, task, fixedProject, reset]);
+
+  const milestoneProjectId = idOf(fixedProject || project);
+  useEffect(() => {
+    if (!isOpen || !canAssignTasks || !milestoneProjectId) {
+      setMilestones([]);
+      return undefined;
+    }
+    let active = true;
+    setMilestonesLoading(true);
+    milestoneService.list({ projectId: milestoneProjectId, limit: 100, sortBy: 'dueDate', sortDirection: 'asc' })
+      .then((response) => { if (active) setMilestones(response?.data || []); })
+      .catch(() => { if (active) setMilestones([]); })
+      .finally(() => { if (active) setMilestonesLoading(false); });
+    return () => { active = false; };
+  }, [isOpen, canAssignTasks, milestoneProjectId]);
 
   const handleInvalid = (formErrors) => {
     const firstField = Object.keys(formErrors)[0];
@@ -121,6 +140,7 @@ export function TaskFormModal({
           description: values.description || '',
           priority: values.priority,
           dueDate: values.dueDate || null,
+          ...(canAssignTasks ? { milestoneId: values.milestoneId || null } : {}),
         });
         if (JSON.stringify(current) !== JSON.stringify(next)) await taskService.assign(task.id || task._id, values.assignedTo, assignmentRemark.trim());
       } else {
@@ -131,6 +151,7 @@ export function TaskFormModal({
           assignedTo: values.assignedTo,
           priority: values.priority,
           dueDate: values.dueDate || null,
+          ...(canAssignTasks ? { milestoneId: values.milestoneId || null } : {}),
         });
       }
     } catch (error) {
@@ -185,6 +206,7 @@ export function TaskFormModal({
             onChange={(event) => {
               projectRegistration.onChange(event);
               setValue('assignedTo', [], { shouldDirty: true, shouldValidate: false });
+              setValue('milestoneId', '', { shouldDirty: true, shouldValidate: false });
               clearErrors('assignedTo');
             }}
           />
@@ -195,6 +217,14 @@ export function TaskFormModal({
           <Select label="Priority" options={TASK_PRIORITIES} error={errors.priority?.message} {...register('priority')} />
           <Input label="Due Date" type="date" error={errors.dueDate?.message} {...register('dueDate')} />
         </div>
+        {canAssignTasks && project && <Select
+          label="Milestone (optional)"
+          value={watch('milestoneId') || ''}
+          onChange={(event) => setValue('milestoneId', event.target.value, { shouldDirty: true, shouldValidate: true })}
+          disabled={milestonesLoading}
+          placeholder={milestonesLoading ? 'Loading milestones…' : 'No milestone'}
+          options={milestones.map((item) => ({ value: idOf(item), label: item.title }))}
+        />}
         <fieldset
           data-field="assignedTo"
           aria-invalid={errors.assignedTo ? 'true' : undefined}

@@ -37,6 +37,8 @@ export function ProjectDetails() {
   const [editingMilestone, setEditingMilestone] = useState(null);
   const [milestoneDeleteTarget, setMilestoneDeleteTarget] = useState(null);
   const [milestoneDeleteLoading, setMilestoneDeleteLoading] = useState(false);
+  const [milestoneCompleteTarget, setMilestoneCompleteTarget] = useState(null);
+  const [milestoneCompleteLoading, setMilestoneCompleteLoading] = useState(false);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [deleteRemark, setDeleteRemark] = useState('');
   const [reopenConfirmOpen, setReopenConfirmOpen] = useState(false);
@@ -115,6 +117,21 @@ export function ProjectDetails() {
     }
   };
 
+  const handleCompleteMilestone = async () => {
+    if (!milestoneCompleteTarget) return;
+    setMilestoneCompleteLoading(true);
+    try {
+      await milestoneService.complete(idOf(milestoneCompleteTarget));
+      showToast('Milestone completed');
+      setMilestoneCompleteTarget(null);
+      await load();
+    } catch (actionError) {
+      showToast(extractApiError(actionError, 'Could not complete milestone.'), 'error');
+    } finally {
+      setMilestoneCompleteLoading(false);
+    }
+  };
+
   if (isLoading) return <PageLoader label="Loading project workspace…" />;
   if (!project) {
     return <div className="space-y-4"><Button variant="ghost" size="xs" icon={ArrowLeft} onClick={() => navigate('/projects')}>Back to All Projects</Button><EmptyState title="Project unavailable" description={error || 'This project could not be found or you do not have access.'} actionText="Retry" onAction={load} /></div>;
@@ -172,9 +189,13 @@ export function ProjectDetails() {
           <div><h2 className="flex items-center gap-2 text-sm font-bold text-ink"><Flag className="h-4 w-4 text-accent" /> Project Milestones</h2><p className="mt-1 text-xs text-muted">{milestones.length} milestone{milestones.length === 1 ? '' : 's'} in this project timeline</p></div>
           {canManageMilestones && canManage && <Button size="xs" icon={Plus} onClick={() => { setEditingMilestone(null); setMilestoneFormOpen(true); }}>Add Milestone</Button>}
         </div>
-        {milestones.length ? <div className="divide-y divide-divider">{milestones.map((milestone) => <div key={idOf(milestone)} className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0"><p className="truncate text-xs font-semibold text-ink">{milestone.title}</p><p className="mt-1 truncate text-[11px] text-muted">{milestone.description || 'No description'}</p></div><div className="flex flex-wrap items-center gap-3"><span className={`text-[11px] ${milestone.status !== 'Completed' && milestone.dueDate && new Date(milestone.dueDate) < new Date(new Date().toDateString()) ? 'font-semibold text-danger-text' : 'text-muted'}`}>Target {milestone.dueDate ? new Date(milestone.dueDate).toLocaleDateString() : '—'}</span><div className="w-20"><div className="mb-1 text-right text-[10px] text-muted">{milestone.progress || 0}%</div><div className="h-1.5 overflow-hidden rounded-full bg-subtle"><div className="h-full rounded-full bg-accent" style={{ width: `${milestone.progress || 0}%` }} /></div></div><StatusBadge status={milestone.status} size="xs" />{canManageMilestones && canManage && <><Button size="xs" variant="secondary" onClick={() => { setEditingMilestone(milestone); setMilestoneFormOpen(true); }}>Edit</Button><Button size="xs" variant="danger" icon={Trash2} aria-label={`Delete ${milestone.title}`} onClick={() => setMilestoneDeleteTarget(milestone)}>Delete</Button></>}</div></div>)}</div> : <EmptyState icon={Flag} title="No milestones yet" description="Add project stage gates and target dates to track delivery progress." actionText={canManageMilestones && canManage ? 'Add Milestone' : undefined} onAction={canManageMilestones && canManage ? () => { setEditingMilestone(null); setMilestoneFormOpen(true); } : undefined} />}
+        {milestones.length ? <div className="divide-y divide-divider">{milestones.map((milestone) => <div key={idOf(milestone)} className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0"><p className="truncate text-xs font-semibold text-ink">{milestone.title}</p><p className="mt-1 truncate text-[11px] text-muted">{milestone.description || 'No description'}</p><p className="mt-1 text-[10px] text-muted">Tasks: {milestone.taskSummary?.completed || 0} completed, {milestone.taskSummary?.incomplete || 0} incomplete of {milestone.taskSummary?.total || 0}</p></div>
+          <div className="flex flex-wrap items-center gap-3"><span className="text-[11px] text-muted">Target {milestone.dueDate ? new Date(milestone.dueDate).toLocaleDateString() : '?'}</span><div className="w-20"><div className="mb-1 text-right text-[10px] text-muted">{milestone.progress || 0}%</div><div className="h-1.5 overflow-hidden rounded-full bg-subtle"><div className="h-full rounded-full bg-accent" style={{ width: `${milestone.progress || 0}%` }} /></div></div><StatusBadge status={milestone.status} size="xs" />{canManageMilestones && canManage && <>{milestone.status !== 'Completed' && <Button size="xs" onClick={() => setMilestoneCompleteTarget(milestone)}>Complete</Button>}<Button size="xs" variant="secondary" onClick={() => { setEditingMilestone(milestone); setMilestoneFormOpen(true); }}>Edit</Button><Button size="xs" variant="danger" icon={Trash2} aria-label={`Delete ${milestone.title}`} onClick={() => setMilestoneDeleteTarget(milestone)}>Delete</Button></>}</div>
+        </div>)}</div> : <EmptyState icon={Flag} title="No milestones yet" description="Add project stage gates and target dates to track delivery progress." actionText={canManageMilestones && canManage ? 'Add Milestone' : undefined} onAction={canManageMilestones && canManage ? () => { setEditingMilestone(null); setMilestoneFormOpen(true); } : undefined} />}
       </section>
 
+      <ConfirmDialog isOpen={Boolean(milestoneCompleteTarget)} onClose={() => { if (!milestoneCompleteLoading) setMilestoneCompleteTarget(null); }} onConfirm={handleCompleteMilestone} title="Complete milestone?" message={`${milestoneCompleteTarget?.title || 'This milestone'} will be completed after the server confirms every linked task is completed.`} confirmText="Complete Milestone" type="info" isLoading={milestoneCompleteLoading} />
       <ProjectFormModal isOpen={projectFormOpen} onClose={() => setProjectFormOpen(false)} project={project} currentUser={currentUser} canAssignProjectAdmins={canAssignProjectAdmins} canAssignProjectEmployees={canAssignProjectEmployees} onSaved={load} />
       <TaskFormModal isOpen={taskFormOpen} onClose={() => setTaskFormOpen(false)} project={project} canAssignTasks={canAssignTasks} onSaved={load} />
       <MilestoneFormModal isOpen={milestoneFormOpen} onClose={() => setMilestoneFormOpen(false)} project={project} milestone={editingMilestone} onSaved={load} />

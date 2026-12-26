@@ -18,6 +18,8 @@ export function MilestoneFormModal({ isOpen, onClose, projects = [], project = n
   const [errors, setErrors] = useState({});
   const [isSaving, setIsSaving] = useState(false);
   const isEditing = Boolean(milestone);
+  const hasLinkedTasks = Number(milestone?.taskSummary?.total) > 0;
+  const incompleteTasks = Number(milestone?.taskSummary?.incomplete) || 0;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -87,13 +89,14 @@ export function MilestoneFormModal({ isOpen, onClose, projects = [], project = n
         <Textarea label="Description" rows={3} value={values.description} onChange={(event) => updateValue('description', event.target.value)} maxLength={2000} placeholder="Scope or acceptance notes" />
         <div className="grid gap-4 sm:grid-cols-2">
           <Input label="Target date" required type="date" value={values.dueDate} onChange={(event) => updateValue('dueDate', event.target.value)} onBlur={() => validate('dueDate')} error={errors.dueDate} />
-          <Select label="Status" value={values.status} onChange={(event) => updateValue('status', event.target.value)} options={MILESTONE_STATUSES} />
+          <Select label="Status" value={values.status} onChange={(event) => updateValue('status', event.target.value)} options={MILESTONE_STATUSES.filter((status) => status !== 'Completed' || !hasLinkedTasks || incompleteTasks === 0)} />
         </div>
-        <Select label="Progress" value={String(values.progress)} onChange={(event) => {
+        <Select label="Progress" value={String(values.progress)} disabled={hasLinkedTasks} onChange={(event) => {
           const progress = Number(event.target.value);
           updateValue('progress', progress);
           updateValue('status', progress >= 100 ? 'Completed' : progress > 0 && values.status === 'Planned' ? 'In Progress' : values.status);
         }} options={[0, 25, 50, 75, 100].map((value) => ({ value: String(value), label: `${value}%` }))} />
+        {hasLinkedTasks && <p className="-mt-2 text-[11px] text-muted">Progress is calculated from linked tasks ({milestone.taskSummary.completed} of {milestone.taskSummary.total} completed). A milestone completes automatically after the final task is completed.</p>}
       </form>
     </Modal>
   );

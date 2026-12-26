@@ -37,6 +37,8 @@ export function Milestones() {
   const [editingMilestone, setEditingMilestone] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [completeTarget, setCompleteTarget] = useState(null);
+  const [isCompleting, setIsCompleting] = useState(false);
   const hasLoaded = useRef(false);
 
   const load = useCallback(async (filtering = false) => {
@@ -114,6 +116,21 @@ export function Milestones() {
     }
   };
 
+  const handleComplete = async () => {
+    if (!completeTarget) return;
+    setIsCompleting(true);
+    try {
+      await milestoneService.complete(idOf(completeTarget));
+      showToast('Milestone completed');
+      setCompleteTarget(null);
+      await load(true);
+    } catch (completeError) {
+      showToast(extractApiError(completeError, 'Could not complete milestone.'), 'error');
+    } finally {
+      setIsCompleting(false);
+    }
+  };
+
   const columns = useMemo(() => [
     {
       key: 'title', header: 'Milestone', sortable: true,
@@ -126,14 +143,14 @@ export function Milestones() {
     { key: 'dueDate', header: 'Target date', sortable: true, render: (item) => <span className={isOverdue(item) ? 'font-semibold text-danger-text' : 'text-ink'}>{formatDate(item.dueDate)}{isOverdue(item) ? ' · Overdue' : ''}</span> },
     {
       key: 'progress', header: 'Progress', sortable: true,
-      render: (item) => <div className="min-w-24"><div className="mb-1 flex justify-between text-[10px] text-muted"><span>{item.progress || 0}%</span></div><div className="h-1.5 overflow-hidden rounded-full bg-subtle"><div className="h-full rounded-full bg-accent transition-[width]" style={{ width: `${item.progress || 0}%` }} /></div></div>,
+      render: (item) => <div className="min-w-28"><div className="mb-1 flex justify-between gap-2 text-[10px] text-muted"><span>{item.progress || 0}%</span><span>{item.taskSummary?.completed || 0}/{item.taskSummary?.total || 0} tasks</span></div><div className="h-1.5 overflow-hidden rounded-full bg-subtle"><div className="h-full rounded-full bg-accent transition-[width]" style={{ width: `${item.progress || 0}%` }} /></div></div>,
     },
     { key: 'status', header: 'Status', sortable: true, render: (item) => <StatusBadge status={item.status} /> },
     {
       key: 'actions', header: 'Actions', headerClassName: 'w-16', cellClassName: 'w-16',
       render: (item) => canManageProject(item.project) ? (
         <Dropdown portal widthClass="w-40" trigger={({ toggle }) => <Button variant="secondary" size="xs" aria-label={`Actions for ${item.title}`} onClick={toggle}><MoreHorizontal className="h-4 w-4" /></Button>}>
-          {({ close }) => <div className="p-1"><button type="button" onClick={() => { setEditingMilestone(item); setFormOpen(true); close(); }} className="w-full rounded-lg px-3 py-2 text-left text-xs text-ink hover:bg-row-hover">Edit milestone</button><button type="button" onClick={() => { setDeleteTarget(item); close(); }} className="w-full rounded-lg px-3 py-2 text-left text-xs text-danger-text hover:bg-danger-soft">Delete milestone</button></div>}
+          {({ close }) => <div className="p-1">{item.status !== 'Completed' && <button type="button" onClick={() => { setCompleteTarget(item); close(); }} className="w-full rounded-lg px-3 py-2 text-left text-xs text-success-text hover:bg-success-soft">Complete milestone</button>}<button type="button" onClick={() => { setEditingMilestone(item); setFormOpen(true); close(); }} className="w-full rounded-lg px-3 py-2 text-left text-xs text-ink hover:bg-row-hover">Edit milestone</button><button type="button" onClick={() => { setDeleteTarget(item); close(); }} className="w-full rounded-lg px-3 py-2 text-left text-xs text-danger-text hover:bg-danger-soft">Delete milestone</button></div>}
         </Dropdown>
       ) : <span className="text-xs text-muted">—</span>,
     },
@@ -173,6 +190,7 @@ export function Milestones() {
       </section>
 
       <MilestoneFormModal isOpen={formOpen} onClose={() => setFormOpen(false)} projects={manageableProjects} milestone={editingMilestone} onSaved={() => load(true)} />
+      <ConfirmDialog isOpen={Boolean(completeTarget)} onClose={() => { if (!isCompleting) setCompleteTarget(null); }} onConfirm={handleComplete} title="Complete milestone?" message={`${completeTarget?.title || 'This milestone'} can be completed only when all linked tasks are completed. ${completeTarget?.taskSummary?.incomplete ? `${completeTarget.taskSummary.incomplete} task${completeTarget.taskSummary.incomplete === 1 ? '' : 's'} currently remain incomplete.` : 'The server will verify all linked tasks before saving.'}`} confirmText="Complete Milestone" type="info" isLoading={isCompleting} />
       <ConfirmDialog isOpen={Boolean(deleteTarget)} onClose={() => { if (!isDeleting) setDeleteTarget(null); }} onConfirm={handleDelete} title="Delete milestone?" message={`“${deleteTarget?.title || 'This milestone'}” will be removed from the project timeline.`} confirmText="Delete Milestone" type="danger" isLoading={isDeleting} />
     </div>
   );
